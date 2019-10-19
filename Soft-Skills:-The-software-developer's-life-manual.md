@@ -49,5 +49,5 @@ Playing videogames(especially online games)
 
 
 ## Excerpts
-https://www.gliffy.com/blog/soft-skills-the-software-developers-life-manual
-https://gist.github.com/raviwu/dd81c159d177fecfe385a03f25fbc39b
+Learning explained: https://www.gliffy.com/blog/soft-skills-the-software-developers-life-manual
+Full book highlights: https://gist.github.com/raviwu/dd81c159d177fecfe385a03f25fbc39b
