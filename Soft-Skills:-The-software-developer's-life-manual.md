@@ -2,7 +2,7 @@ Reading notes from the book Soft Skills: The software developer's life manual. I
 
 ## Think about your goals
 * Every step you take without a clear direction is a wasted step. Don't randomly walk through life without a purpose for your career.
-* Try to split you big goals into smaller goals. The smaller goals keep you on track and motivated so that you keep heading in the direction of your bigger goals.
+* Try to split your big goals into smaller goals. The smaller goals keep you on track and motivated so that you keep heading in the direction of your bigger goals.
 
 ## Climbing the corporate ladder
 * Taking responsibility: there is almost always some neglected area of business that you can find to contribute your talents to - you just have to dig to find it. One of the best places to search is in areas that no one else wants to get involved in. Another way to indrectly take on responsibility is to become a mentor for others on your team.
