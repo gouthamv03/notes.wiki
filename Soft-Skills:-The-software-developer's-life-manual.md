@@ -47,5 +47,3 @@ Playing videogames(especially online games)
 * One of the main reasons for procrastination which is the bane of productivity is problem admiration: being so busy admiring the size of a problem that you dont actually try and solve it.
 * When faced with large problems we tend to spend more time thinking about the problem than taking steps to solve the problem. It's important to make wise decisions and to think things through, but often you dont have all the information you'd like to have and you have to just go ahead and make a choice - TAKE ACTION.
 
-Reference
-Soft Skills: The software developer's life manual
