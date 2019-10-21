@@ -1,8 +1,11 @@
-## How to Focus, Practice, Retain
+## Key points
 
-Focus - Pomodoro, Just Do It for 10 mins to avoid procrastination
-Practice - Do it yourself
-Retain - Spaced repetition, 1 day, 3 days, 1 week, 1 month
+* Focus - Pomodoro, Just Do It for 10 mins to avoid procrastination
+* Practice - Do it yourself
+* Retain - Analogies help. Spaced repetition, 1 day, 3 days, 1 week, 1 month
+* Interleave - Solve problems that use different techniques. Find when to use a particular technique.
+* Test - Test yourself often and fail. Recalling is also a mini-test
+* Teach - Write or explain what you learnt. Vague parts are the ones you don't know
 
 ## Thinking
 1. Use Focused and diffused modes
