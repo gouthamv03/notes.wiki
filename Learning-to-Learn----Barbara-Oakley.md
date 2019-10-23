@@ -33,3 +33,16 @@ How to build chunks:
 11. Try to teach or write what you learnt. If some part comes off as vague, that's the part you don't understand. Try to understand it better, sometimes by checking references and related sources or taking to a friend/teacher.
 12. Come up with analogies, vivid examples. Eg. electricity to water.
 13. Mistakes are good. Make them quickly and learn from them!
+
+## Memory and Procrastination
+Surprisingly connected. Procrastination is a habit. Habits are ways for the human mind to run on auto-pilot. A habit has 4 phases:
+1. Cue - Some interrupt or situation that triggers a response
+2. Routine - Actions always taken on Cue
+3. Reward - Feeling good
+4. Belief - Cementing ideas that support the habit
+
+### Techniques to handle procrastination
+1. Focus on Process not Product. Eg. Plan to spend 20 mins on a problem. Don't worry about the outcome or the answer (which triggers the pain response). Break work into smaller units. Build a process that works. It makes the auto-pilot brain just follow along. Eg. Focus on doing the Pomodoro.
+2. Save your willpower! Find cues that trigger reactions and avoid those cues. Eg. Phone on silent, avoiding distractions during a pomodoro cycle. Reward yourself for the victories after a focussed session. The mind breaks into a new habit because it finds some psychological reward in doing it.
+3. Keep rules and checklists. Each night plan the actions for the next day. It lets the brain rest on the activities for the next day and follow them easily. It is as important to call out a quitting time, as it is to calling out a working time. Set reasonable goals and finish them. It is proven to be effective to do a hard task first thing in the morning, atleast for 1 pomodoro cycle.
+
