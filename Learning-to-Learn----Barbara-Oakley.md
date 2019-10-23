@@ -18,6 +18,7 @@
 
 ## Forming chunks
 Chunks are discrete pieces of knowledge that make up a certain technique/idea. Complex chunks include various pieces of information on how to perform some action
+
 How to build chunks:
 1. Undivided attention. You are connecting new info to existing info - don't lose focus
 2. Understand the overall idea and then follow the different pieces being put together. Skim through headings, pictures to identify the key pieces. This identifies the big ideas and how they relate to each other
@@ -26,9 +27,9 @@ How to build chunks:
 5. Context --> Big picture of which way to solve a problem 
 6. Linking multiple chunks in different ways leads to innovation. Multiple chunks also allow you to apply ideas from one field to another - called Transfer.
 7. 2 ways of learning. Sequential reasoning that happens in focused mode; Intuitive reasoning that happens in diffused mode. Big leaps happen in the latter. Make sure to always verify intuitions with rational sequential reasoning
-8.Over-learning is repeating what you learnt beyond a point in the same session. Usually better to do it in the next session. After you have mastered something, try the related parts that are difficult. Doing just the mastered part is easy and gives an illusion of competence. Doing the difficult part makes the difference between good and great
+8. Over-learning is repeating what you learnt beyond a point in the same session. Usually better to do it in the next session. After you have mastered something, try the related parts that are difficult. Doing just the mastered part is easy and gives an illusion of competence. Doing the difficult part makes the difference between good and great
 9. Extremely important to Interleave - once a pattern has been learnt, try problems that use a different pattern. Try/think of problems that can involve either technique or work between different problems across a material. This teaches when to use one technique over another and makes learning deep.
 10. Mini test yourself, with an actual test or with recall. Recalling at different place to where you learned a concept is also helpful
-11.Try to teach or write what you learnt. If some part comes off as vague, that's the part you don't understand. Try to understand it better, sometimes by checking references and related sources or taking to a friend/teacher.
+11. Try to teach or write what you learnt. If some part comes off as vague, that's the part you don't understand. Try to understand it better, sometimes by checking references and related sources or taking to a friend/teacher.
 12. Come up with analogies, vivid examples. Eg. electricity to water.
 13. Mistakes are good. Make them quickly and learn from them!
