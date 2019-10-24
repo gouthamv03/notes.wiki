@@ -50,6 +50,6 @@ Procrastination is a habit. Habits are ways for the human mind to run on auto-pi
 ## Brainworks
 1. Left brain rigidly holds onto what it analytically calculated/knows, Right brain brings in big picture. Always step back and check your work to see if things make sense.
 2. Teammates can help cover your blind spots.
-3. Mindset during panic - fear/tension/stress and can be re-painted by you as excitement. Just Breathe deeply and relax. Have a Plan B in case things don't go right or have perspective on what something really means.
+3. Mindset during panic - fear/tension/stress can be re-painted by you as excitement. Just Breathe deeply and relax. Have a Plan B in case things don't go right or have perspective on what really matters.
 4. Change your thoughts to change your neurons. Think about and Practice the things you want to get better at.
 5. Don't bother with negative reactions from people. Persevere!
