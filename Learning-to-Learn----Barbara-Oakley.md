@@ -14,7 +14,8 @@
 4. Pomodoro technique - 25 mins of focus, 5 mins of relaxation with a reward
 5. Practice makes the neural patterns in our mind strong. Review periodically to make a concrete pattern for an idea
 6. Memory - working(RAM) and permanent(ROM). RAM dissipates the info quickly. Eg. Need to repeat to remember a phone number. ROM larger but we need to review often to know where to find a piece of information.
-7. Sleep well. Clear toxins in head
+7. Sleep well. Clear toxins in head.
+8. Exercise well. Create more neurons.
 
 ## Forming chunks
 Chunks are discrete pieces of knowledge that make up a certain technique/idea. Complex chunks include various pieces of information on how to perform some action
@@ -34,8 +35,8 @@ How to build chunks:
 12. Come up with analogies, vivid examples. Eg. electricity to water.
 13. Mistakes are good. Make them quickly and learn from them!
 
-## Memory and Procrastination
-Surprisingly connected. Procrastination is a habit. Habits are ways for the human mind to run on auto-pilot. A habit has 4 phases:
+## Procrastination
+Procrastination is a habit. Habits are ways for the human mind to run on auto-pilot. A habit has 4 phases:
 1. Cue - Some interrupt or situation that triggers a response
 2. Routine - Actions always taken on Cue
 3. Reward - Feeling good
@@ -46,3 +47,9 @@ Surprisingly connected. Procrastination is a habit. Habits are ways for the huma
 2. Save your willpower! Find cues that trigger reactions and avoid those cues. Eg. Phone on silent, avoiding distractions during a pomodoro cycle. Reward yourself for the victories after a focussed session. The mind breaks into a new habit because it finds some psychological reward in doing it.
 3. Keep rules and checklists. Each night plan the actions for the next day. It lets the brain rest on the activities for the next day and follow them easily. It is as important to call out a quitting time, as it is to calling out a working time. Set reasonable goals and finish them. It is proven to be effective to do a hard task first thing in the morning, atleast for 1 pomodoro cycle.
 
+## Brainworks
+1. Left brain rigidly holds onto what it analytically calculated/knows, Right brain brings in big picture. Always step back and check your work to see if things make sense.
+2. Teammates can help cover your blind spots.
+3. Mindset during panic - fear/tension/stress and can be re-painted by you as excitement. Just Breathe deeply and relax. Have a Plan B in case things don't go right or have perspective on what something really means.
+4. Change your thoughts to change your neurons. Think about and Practice the things you want to get better at.
+5. Don't bother with negative reactions from people. Persevere!
