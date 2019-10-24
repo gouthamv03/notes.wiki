@@ -8,4 +8,7 @@ Relational vs Document model
 | Complex joins handled in db           | Application handles joins     |
 | Relational db can split it into smaller units and keep data contiguous with special features    | Whole object is stored contiguously and loaded fully always. For very large documents, pulling the whole file for a small update is wasteful. So it makes sense to keep smaller docs where needed   |
 | Declarative queries and languages - makes it easier, db can optimize, query stays the same     | Imperative querying - which is specific code on client side     |
-| Declarative queries can be parallelized | imperative queries are running on one core usually in series   |
+| Declarative queries can be parallelized | Imperative queries are running on one core usually in series   |
+
+Distinction of Declarative vs Imperative apply to the UI world as well. Eg. CSS styling (declarative) lets browser handle styling, Javascript (imperative) can do the same thing, but it handles the style in more complicated code. Leaving styling to the browser as with CSS is easier to do and lets the browser drive workflow and optimizations.
+
