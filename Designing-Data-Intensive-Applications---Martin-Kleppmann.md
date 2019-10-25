@@ -12,3 +12,4 @@ Relational vs Document model
 
 Distinction of Declarative vs Imperative apply to the UI world as well. Eg. CSS styling (declarative) lets browser handle styling, Javascript (imperative) can do the same thing, but it handles the style in more complicated code. Leaving styling to the browser as with CSS is easier to do and lets the browser drive workflow and optimizations.
 
+Graph DB - when many-to-many relationships are one too many. Data modeled this way usually also has applications that use popular graph algorithms to find solutions.
