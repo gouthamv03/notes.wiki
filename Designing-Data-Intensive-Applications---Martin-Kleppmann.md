@@ -77,3 +77,21 @@ _Flow_
 _Examples_
 
 This kind of indexing is called Log-Structured Merge Tree (LSM-Tree). Eg. LevelDb, RocksDB, Cassandra, HBase, Google BigTable. Lucene an indexing-engine for search used by Elasticsearch uses the same index concept for its term dictionary. It maintains a map of a word or term as key and the list of documents it occurs as values.
+
+## B Trees
+Like SSTables, B-trees keep key-value pairs sorted by key, which allows efficient key- value lookups and range queries. B-trees break the database down into fixed-size blocks or pages, traditionally 4 KB in size and read or write one page at a time. 
+* A tree of pages is constructed each with multiple branches out of it, typically in the hundreds. 
+* Search for a data can be done by walking through the tree. 
+* During write, search for the value and update the page. If there is not enough space to store data on a page, split the data in the page into 2 new branched pages. 
+* B Trees are usually 4 or 5 levels deep. A four-level tree of 4 KB pages with a branching factor of 500 can store up to 256 TB.
+* Resiliency is guaranteed with a Write-ahead Log (WAL). If db crashes, this log is used to update
+* Reads need concurrency which may be affected if the same page is being updated. Lightweight locks called Latches are used for this. Log-structured tables are simpler than this because they make a copy of the segments to merge before swapping the old and new.
+* Optimization can be to create new pages for modified data and swap pointers
+* Sequential reads may be inefficient in this form because different pages may not be in sequence. Log-structured tables keep sequential data close to each other. Some ideas like pointers to left, right nodes are used to reduce traversals. Fractal trees show better performance than B-trees.
+
+
+## Comparison of LSM Trees and B-Trees
+As a rule of thumb, LSM-trees are typically faster for writes, whereas B-trees are thought to be faster for reads. However, this depends on the benchmarks used and results could vary.
+
+
+
