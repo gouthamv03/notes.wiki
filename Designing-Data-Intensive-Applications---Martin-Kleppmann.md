@@ -37,7 +37,7 @@ Index file can be a Hashmap of Key to where it can be found in memory. Index cou
 * Run compaction in a background thread to avoid slowing down read/write performance of the DB.
 During read we start from the latest segment and check backwards. Good compaction strategy will reduce number of segments to run through before finding a key.
 
-**Points to consider**
+_**Points to consider**_
 
 * File format : The CSV format described is not the best way to save data. Binary encoded formats are better
 * Delete records : An entry is made to indicate that the key is deleted. During compaction, the older entries are removed
@@ -45,14 +45,16 @@ During read we start from the latest segment and check backwards. Good compactio
 * Partial data write : Writes may fail because DB process died in the middle. Checksums are maintained to detect such occurrences and clear partial entries.
 * Concurrency : Maintain a single write thread to append logs. Reads can use multiple threads
 
-**Why Append rather than replace**
+_**Why Append rather than replace?**_
 
-* Faster to append, merge and operate on memory in a sequential way
+* Faster to append and operate on memory in a sequential way
 * Concurrency and crash handling is less complex. Wont have segments with spliced incorrect data
 * Compacting segments reduces fragmenting caused by deleted entries
 
-**Limitations**
+_**Limitations**_
 
-* Index hash should be in-memory. Keeping it on disk is very expensive in terms of IO
+* Index hash should be in-memory. Keeping it on disk is very expensive in terms of I/O
 * Range queries are inefficient. Queries need to be made for each key in the range (key0, key1..key10).
 * Index structuring doesn't have these limitations.
+
+
