@@ -70,4 +70,10 @@ _Flow_
 * Read requests are served from this in-memory dataset. If key is missing, segments are checked from newest to oldest.
 * When MemTable reaches a certain size it is written out to disk as a segment. Since MemTables become Segments they are already sorted.
 * When this MemTable is written to disk, another instance of MemTable continues handling write requests. 
-* Run compaction from time to time. Segments are compacted in sorted order too.
+* Run compaction from time to time. Segments are compacted in sorted order too. Several compaction strategies exist, either by size or by levels (separated by old/new).
+* To protect against crashes, append new writes to disk as log. Load from log if crash happens. Each time memtable write happens, delete the corresponding log.
+* Absent entries are identified with Bloom filter.
+
+_Examples_
+
+This kind of indexing is called Log-Structured Merge Tree (LSM-Tree). Eg. LevelDb, RocksDB, Cassandra, HBase, Google BigTable. Lucene an indexing-engine for search used by Elasticsearch uses the same index concept for its term dictionary. It maintains a map of a word or term as key and the list of documents it occurs as values.
