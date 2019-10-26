@@ -14,4 +14,40 @@ Distinction of Declarative vs Imperative apply to the UI world as well. Eg. CSS 
 
 Graph DB - when many-to-many relationships are one too many. Data modeled this way usually also has applications that use popular graph algorithms to find solutions. Graph is made of vertices and edges. These vertices can be of any type making the graph db super-flexible. Triple-stores do the same thing with (subject, predicate, object). Several query languages to make declarative queries on graph DBs.
 
-Overall each data model has its own use-cases and applications.
+Overall each data model has its own use-cases and applications. Important to learn what to pick.
+
+## Storage and Retrieval - what the db does
+Databases are usually
+* Log-Structured storage engines 
+* Page-Oriented storage engines
+
+### Log-Structured storage engines
+Think of it as data stored in a file in key, value string pairs. Data write is super-quick with an append to the file - newest data is from the last key. Data read is slower with larger data sets. To handle this, we maintain an index file - a signpost to where data can be found. This makes writes a bit slower as index is usually updated during write.
+
+**Hash Indexes**
+Index file can be a Hashmap of Key to where it can be found in memory. Index could be held in memory and it works well when the number of keys is small enough to fit in-memory. It suits applications with frequent writes to the same key. To avoid the database log file running out of memory from constant appends, we can:
+
+* Break the file into segments once a certain size is reached
+* Run compactions where older duplicate key:value pairs are removed leaving only the newest entries, potentially merging segments
+* Run compaction in a background thread to avoid slowing down read/write performance of the DB.
+During read we start from the latest segment and check backwards. Good compaction strategy will reduce number of segments to run through before finding a key.
+
+**Points to consider**
+
+* File format : The CSV format described is not the best way to save data. Binary encoded formats are better
+* Delete records : An entry is made to indicate that the key is deleted. During compaction, the older entries are removed
+* Crash handling : Index in-memory is lost in a crash. Loading all values from segments can be time consuming till warmup happens. `BitCask` writes a snapshot of each segments index to disk to make loading faster.
+* Partial data write : Writes may fail because DB process died in the middle. Checksums are maintained to detect such occurrences and clear partial entries.
+* Concurrency : Maintain a single write thread to append logs. Reads can use multiple threads
+
+**Why Append rather than replace**
+
+* Faster to append, merge and operate on memory in a sequential way
+* Concurrency and crash handling is less complex. Wont have segments with spliced incorrect data
+* Compacting segments reduces fragmenting caused by deleted entries
+
+**Limitations**
+
+* Index hash should be in-memory. Keeping it on disk is very expensive in terms of IO
+* Range queries are inefficient. Queries need to be made for each key in the range (key0, key1..key10).
+* Index structuring doesn't have these limitations.
