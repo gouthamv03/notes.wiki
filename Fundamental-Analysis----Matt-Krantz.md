@@ -6,7 +6,6 @@ Earnings season is couple of weeks after the start of each quarter - Jan, Apr, J
 * Management Discussion and analysis of financial condition (MD&A) - Mgmt steps through financial results
 * Controls and Procedures - Problems found in the way accounting done or presented
 * Other info - Pending litigations, company selling additional stock, trouble with paying interest on debt etc.
-
 Proxy statements include exec compensation, matters subject to vote, shareholder proposals and related-party transactions.
 
 Financial Statements must be used to analyze 3 key things
@@ -14,7 +13,8 @@ Financial Statements must be used to analyze 3 key things
 2. Investing activities - spending money to make money. Company might spend on buying better machines, bigger office, etc. Check if ROI is good, is the expansion (machine/building) being used
 3. Financing activities - Borrowing money to fund operations.
 
-
+### Where to find
+www.sec.gov Search IDEA or EDGAR databases
 
 
 
