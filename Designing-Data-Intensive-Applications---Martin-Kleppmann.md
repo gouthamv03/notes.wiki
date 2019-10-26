@@ -59,3 +59,15 @@ _Limitations_
 Overcome these limitations with Index structuring described next
 
 ### SSTables and LSM Trees
+This is an optimization on top of the hash logic. We add a requirement where segment files are sorted by keys of the hash. This format is called Sorted String Table (SSTable). The advantages are:
+1. Segments can be easily compacted even from several different segment files. Read from the files and keep adding entries in sorted order to the new compacted segment. If an incoming entry is newer than the current one, replace it; else discard.
+2. To find a particular key, index of each key need not be kept in-memory. Since they are all arranged in sorted order, one index can be maintained for whole segment. When looking for a key, jump to the appropriate segment and search for the key. This is efficient since it's searching on a smaller dataset.
+3. Since we need to search for a key anyway, we can compress each segment and save it. In-memory index points to segment, which is then loaded and processed. Reduces disk space and I/O speed.
+
+_Flow_
+
+* When a write comes in, data is stored in-order in a Tree structure (RB-Tree, AVL-Tree). This unit is called a MemTable.
+* Read requests are served from this in-memory dataset. If key is missing, segments are checked from newest to oldest.
+* When MemTable reaches a certain size it is written out to disk as a segment. Since MemTables become Segments they are already sorted.
+* When this MemTable is written to disk, another instance of MemTable continues handling write requests. 
+* Run compaction from time to time. Segments are compacted in sorted order too.
