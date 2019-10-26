@@ -1,3 +1,7 @@
+# Contents
+[Data Models](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Martin-Kleppmann#data-models)
+[Storage & Retrieval](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Martin-Kleppmann#storage-and-retrieval---what-the-db-does)
+
 ## Data models
 
 | Relational                    | Document                          |
