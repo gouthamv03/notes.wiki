@@ -39,4 +39,3 @@ Track how these change Year over Year (YoY) to track the growth. Simple techniqu
 1. Bond is an IOU, stock is a piece of the company. Bond gets interest on the lent sum and principal. Stock rises or falls with the company's price in the secondary market. If company fails, bond holders get paid first.
 1. When reading a 10K always watch out for statements from auditors:
 'company may not be a `going concern`' means the company may not survive. `qualified`means the auditor has concerns on how the books are kept.
-1. 
