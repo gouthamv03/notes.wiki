@@ -30,6 +30,7 @@ Databases are usually
 Think of it as data stored in a file in key, value string pairs. Data write is super-quick with an append to the file - newest data is from the last key. Data read is slower with larger data sets. To handle this, we maintain an index file - a signpost to where data can be found. This makes writes a bit slower as index is usually updated during write.
 
 **Hash Indexes**
+
 Index file can be a Hashmap of Key to where it can be found in memory. Index could be held in memory and it works well when the number of keys is small enough to fit in-memory. It suits applications with frequent writes to the same key. To avoid the database log file running out of memory from constant appends, we can:
 
 * Break the file into segments once a certain size is reached
@@ -37,7 +38,7 @@ Index file can be a Hashmap of Key to where it can be found in memory. Index cou
 * Run compaction in a background thread to avoid slowing down read/write performance of the DB.
 During read we start from the latest segment and check backwards. Good compaction strategy will reduce number of segments to run through before finding a key.
 
-_**Points to consider**_
+_Points to consider_
 
 * File format : The CSV format described is not the best way to save data. Binary encoded formats are better
 * Delete records : An entry is made to indicate that the key is deleted. During compaction, the older entries are removed
@@ -45,13 +46,13 @@ _**Points to consider**_
 * Partial data write : Writes may fail because DB process died in the middle. Checksums are maintained to detect such occurrences and clear partial entries.
 * Concurrency : Maintain a single write thread to append logs. Reads can use multiple threads
 
-_**Why Append rather than replace?**_
+_Why Append rather than replace?_
 
 * Faster to append and operate on memory in a sequential way
 * Concurrency and crash handling is less complex. Wont have segments with spliced incorrect data
 * Compacting segments reduces fragmenting caused by deleted entries
 
-_**Limitations**_
+_Limitations_
 
 * Index hash should be in-memory. Keeping it on disk is very expensive in terms of I/O
 * Range queries are inefficient. Queries need to be made for each key in the range (key0, key1..key10).
