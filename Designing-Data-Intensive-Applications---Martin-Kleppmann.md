@@ -72,7 +72,7 @@ _Flow_
 * When this MemTable is written to disk, another instance of MemTable continues handling write requests. 
 * Run compaction from time to time. Segments are compacted in sorted order too. Several compaction strategies exist, either by size or by levels (separated by old/new).
 * To protect against crashes, append new writes to disk as log. Load from log if crash happens. Each time memtable write happens, delete the corresponding log.
-* Absent entries are identified with [Bloom filter](https://llimllib.github.io/bloomfilter-tutorial/).
+* Absent entries are identified with a [Bloom filter](https://llimllib.github.io/bloomfilter-tutorial/). A bloom filter can definitively say if an entry does NOT exist, and say with some probability that an entry does exist.
 
 _Examples_
 
