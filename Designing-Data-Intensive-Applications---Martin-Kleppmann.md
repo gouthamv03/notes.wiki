@@ -56,6 +56,6 @@ _Limitations_
 
 * Index hash should be in-memory. Keeping it on disk is very expensive in terms of I/O
 * Range queries are inefficient. Queries need to be made for each key in the range (key0, key1..key10).
-* Index structuring doesn't have these limitations.
+Overcome these limitations with Index structuring described next
 
-
+### SSTables and LSM Trees
