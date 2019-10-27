@@ -103,5 +103,6 @@ Compaction thread can increase processing time and disk IO rate of queries at hi
 ## Kinds of Indices
 The single key we have looked at so far, is often considered the Primary Key. A primary key uniquely identifies one row in a relational table, or one document in a document database, or one vertex in a graph database.
 
-It is also very common to have secondary indexes. In relational databases, you can create several secondary indexes on the same table and they are often crucial for performing joins efficiently.
+It is also very common to have secondary indexes. In relational databases, you can create several secondary indexes on the same table and they are often crucial for performing joins efficiently. Secondary indexes help point to all the tables where the chosen key is present. Since this wont be unique (multiple values for the key), we can store it as a list of values for the key or make the key unique by appending a row-identifier.
+
 
