@@ -93,5 +93,15 @@ Like SSTables, B-trees keep key-value pairs sorted by key, which allows efficien
 ## Comparison of LSM Trees and B-Trees
 As a rule of thumb, LSM-trees are typically faster for writes, whereas B-trees are thought to be faster for reads. However, this depends on the benchmarks used and results could vary.
 
+_Advantages of LSM Trees_ (think speed,time,memory)
 
+Write amplification describes multiple writes for a single piece of data. In B-Tee and LSM-Tree systems, there is a WAL/Commit log constantly maintained on disk, in addition to the data written to the page/segment. In B-Tree, a full page needs to be written even for a small change. LSM Trees compact segments and re-write data many times. The sequential writes from LSM-Trees show better performance than the disk-seeks needed by B-Trees. LSM-Trees also write out compressed data and reduce fragmentation during compaction. This leads to lower storage overhead and disk I/O.
+
+_Disadvantages of LSM Trees_
+Compaction thread can increase processing time and disk IO rate of queries at higher loads. B-Trees are more predictable in time taken. If Compaction threads are not able to keep up with rate of data-writes, then database space taken can grow out of control. B-Trees keep one key only, but LSM-Trees have several older copies. B-Trees lock the key value at DB level which is useful in transactional processing. B-Trees referred in Relational DBs for this reason.
+
+## Kinds of Indices
+The single key we have looked at so far, is often considered the Primary Key. A primary key uniquely identifies one row in a relational table, or one document in a document database, or one vertex in a graph database.
+
+It is also very common to have secondary indexes. In relational databases, you can create several secondary indexes on the same table and they are often crucial for performing joins efficiently.
 
