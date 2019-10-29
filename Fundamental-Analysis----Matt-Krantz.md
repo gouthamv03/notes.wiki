@@ -74,13 +74,16 @@ https://www.investopedia.com/ask/answers/070615/what-formula-calculating-beta.as
 https://www.investopedia.com/terms/c/correlation.asp
 
 Sharpe Ratio = `(Total Portfolio Return - Risk-free return)/ Portfolio Std deviation`
+
 Risk-free return is the return from a short-term treasury bill where capital is not risked.
 It is the percentage of returns an asset/fund gives per unit of risk taken to invest. Higher the Sharpe Ratio better the return.
 
 Treynor ratio = `(Total Portfolio Return - Risk-free return)/ Portfolio Beta`
+
 By using Beta we measure Systemic risk instead of Total risk like with Sharpe.
 
 Sortino ratio = `(Total Portfolio Return - Risk-free return)/ Portfolio Std deviation of downside only`
+
 Calculate only downside risk.
 
 ## Modern Portfolio Theory
