@@ -41,7 +41,7 @@ Track how these change Year over Year (YoY) to track the growth. Simple techniqu
 1. Bond is an IOU, stock is a piece of the company. Bond gets interest on the lent sum and principal. Stock rises or falls with the company's price in the secondary market. If company fails, bond holders get paid first.
 1. When reading a 10K always watch out for statements from auditors:
 'company may not be a `going concern`' means the company may not survive. `qualified` means the auditor has concerns on how the books are kept.
-
+1. Historical PE is 15, rises to 20 when interest is low.
 
 
 # Exchange Traded Funds
@@ -87,3 +87,11 @@ Sortino ratio = `(Total Portfolio Return - Risk-free return)/ Portfolio Std devi
 Calculate only downside risk.
 
 ## Modern Portfolio Theory
+Balance out ETFs with stocks that have negative correlation. Pick a portfolio that may have 2 high growth, high risk ETFs that move inverse of each other. With this, growth rate is high with lesser risk. This is theoretical. In reality, it is hard to find a perfect -1 correlation. Usually stocks and high-quality bonds have low correlation. The process of finding this mix is called the _Efficient Frontier_.
+
+Portfolios are split in 2 ways:
+* Style - International or Domestic and within it: Large-cap, mid-cap, small-cap, value, growth
+* Sector - Healthcare, Tech, Energy, Financial, Utilities etc
+
+
+
