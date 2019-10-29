@@ -50,14 +50,37 @@ ETFs provide a bucket of stocks and perform better than most actively managed fu
 
 ## Risk measurement
 
+* Systemic risk
+1. Market risk: Market moves up or down
+2. Interest rate risk: If interest rates go up, value of bond ETFs will fall
+3. Inflation risk: Inflation makes value of fixed income investments like bonds/cash dwindle
+4. Political risk: In international stock where countries are unstable
+5. Grand scale risk: Natural disasters
+
+* Non-systemic risk -
+Individual stock investments with risks that are out of control. Rumor that kills the stock, CEO in scandal.
+
+Higher systemic risk => higher historical returns, Non-systemic risk => zilch
+
 Standard deviation - Calculate the `mean` and `std dev` for return % over the years.
 * 66% of the time, the projected value will be between `mean +/- std_dev`
 * 95% of the time, the projected value will be between `mean +/- (2*std_dev)`
 
 Beta - Express the variation in a stock in terms of variation in a standard index like S&P500.
 Beta of S&P 500 is 1. If a stock has Beta less than 1 it is less volatile than S&P500, greater than 1 shows higher volatility. More volatile => More risk and rewards
-
 Formula to calculate Beta:
 
 https://www.investopedia.com/ask/answers/070615/what-formula-calculating-beta.asp
 https://www.investopedia.com/terms/c/correlation.asp
+
+Sharpe Ratio = `(Total Portfolio Return - Risk-free return)/ Portfolio Std deviation`
+Risk-free return is the return from a short-term treasury bill where capital is not risked.
+It is the percentage of returns an asset/fund gives per unit of risk taken to invest. Higher the Sharpe Ratio better the return.
+
+Treynor ratio = `(Total Portfolio Return - Risk-free return)/ Portfolio Beta`
+By using Beta we measure Systemic risk instead of Total risk like with Sharpe.
+
+Sortino ratio = `(Total Portfolio Return - Risk-free return)/ Portfolio Std deviation of downside only`
+Calculate only downside risk.
+
+## Modern Portfolio Theory
