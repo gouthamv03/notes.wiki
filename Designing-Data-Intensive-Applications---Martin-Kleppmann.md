@@ -101,8 +101,54 @@ _Disadvantages of LSM Trees_
 Compaction thread can increase processing time and disk IO rate of queries at higher loads. B-Trees are more predictable in time taken. If Compaction threads are not able to keep up with rate of data-writes, then database space taken can grow out of control. B-Trees keep one key only, but LSM-Trees have several older copies. B-Trees lock the key value at DB level which is useful in transactional processing. B-Trees referred in Relational DBs for this reason.
 
 ## Kinds of Indices
+_Primary_
 The single key we have looked at so far, is often considered the Primary Key. A primary key uniquely identifies one row in a relational table, or one document in a document database, or one vertex in a graph database.
 
+_Secondary_
 It is also very common to have secondary indexes. In relational databases, you can create several secondary indexes on the same table and they are often crucial for performing joins efficiently. Secondary indexes help point to all the tables where the chosen key is present. Since this wont be unique (multiple values for the key), we can store it as a list of values for the key or make the key unique by appending a row-identifier.
 
+Keys in an index are what we search for. The value can be either be the full row or be a reference stored elsewhere called the _heap file_. Heap file is common as it avoid repeating the data for multiple secondary index keys. Heap file is also good if we need to overwrite this data with new data. Little tricky if size of new data is larger - new heap file is created and pointer updates need to be done. Sometimes if this hop is expensive, index contains all elements in its row. It's called a _clustered index_. Primary index becomes clustered and secondary indices can simply point to it. A hybrid approach is to store only few row elements in the index. 
 
+Clustering and covered indices can increase speed, but they duplicate data. DBs need to manage updates and provide transactional guarantees to prevent inconsistent/stale data from being sent back.
+
+_Multi_
+Concatenated indices combines several fields into one key by appending one column to another. They can then be sorted to retrieve data for all indices starting with the same last-name for instance.
+
+_Full Text or Fuzzy searches_
+Searching for a similar word or a misspelt word require different techniques. Lucene uses a SSTable-like structure for its term dictionary. This structure requires a small in-memory index that tells queries at which offset in the sorted file they need to look for a key. In Lucene, the in-memory index is a finite state automaton over the characters in the keys, similar to a trie. This automaton can be transformed into a Levenshtein automaton, which supports efficient search for words within a given edit distance. Basically, a trie can be walked to get the position of the term in a file and its closest matches.
+
+## Keeping everything in memory
+Disks have two significant advantages: Durability and Lower cost per GB than RAM. With RAM getting cheaper, databases can be held fully in-memory. Eg. Memcached, Redis
+* Disk is used as a backup log from which to load data. Reads are served from memory. The performance advantage of in-memory databases is not due to the fact that they don’t need to read from disk. Even a disk-based storage engine may never need to read from disk if you have enough memory, because the OS caches recently used disk blocks in memory anyway. Rather, they can be faster because they can avoid the overheads of encoding in-memory data structures in a form that can be written to disk.
+* In-memory databases also provide some data structures that disk databases dont. Eg. Redis offers a database-like interface to various data structures such as priority queues and sets. Because it keeps all data in memory, its implementation is comparatively simple.
+* _Anti-caching_ approach works by evicting the least recently used data from memory to disk when there is not enough memory, and loading it back into memory when it is accessed again in the future
+
+## Analytic processing
+### Transaction processing vs Analytic processing
+| Property                    | Transaction processing systems (OLTP)|Analytic systems (OLAP)|
+| ----------------------- | --------------------------------- |---------------------------- |
+| Read pattern            | Small number of queries by key. Usually full row | Large number of queries to aggregate. Usually specific columns |
+| Write pattern           | Random, low latency | Bulk import or event stream |
+| Application | End user, website etc | Data analysts, Business intelligence |
+
+Data warehousing is popular for OLAP. The idea is to extract data from critical OLTP systems and load them into dedicated OLAP systems. By decoupling these two, analysts can work on extracted data without querying production OLTP systems. This process is called Extract-Transform-Load (ETL).
+
+Data warehouses are typically relational, and follow SQL type syntax for queries.
+
+### Stars and Snowflakes: Schemas for Analytics
+OLTP systems uses a range of schemas (doc, relational, graph). OLAP systems have much less diversity.
+They follow a relational approach where all relevant events are recorded as part of a Central table. This table then has secondary keys pointing to other relevant tables. Eg. An `event_table` can capture a customer shopping on a particular day, viewing or buying a product at a particular store. All these what, why, who, how, when questions form the basis of the other tables. So `date` can be a table with additional holiday or offer information. Similarly, `product_table`, `customer_table` etc. can branch off of `event_table`. This takes the shape of a star or a snowflake (secondary tables branch further).
+
+### Column Oriented storage
+* The workflows in analytical processing almost never do `select *` and read all rows. They pick specific columns and run SUM/AVG on those. These are huge bulk operations that traditional OLTP methods get too slow even when indexed. OLTP systems also save data in rows in a contiguous fashion. Disk seeks to get the next column can be expensive. The efficient way to do this is by arranging columns in a contiguous fashion rather than rows. This is column-oriented storage.
+* If each column is stored in a separate file, a query only needs to read and parse those columns that are used in that query, which can save a lot of work. It has the added benefit that compressing contiguous data of same type can be highly effective. `Bitmap encoding` is used sometimes along with run-length encoding.
+* Compression also aids in lowering bandwidth while loading data into memory. Operations on compressed data can make very efficient use of the CPU and L1 caches. It is called `vectorized processing`.
+* Sort order of columns can help make both queries and compression better. Each column may benefit from a specific ordering technique. In replicated systems, different columns can be sorted and replicated in different ways. Use the version that best fits the query.
+
+Row oriented store keeps every row in one place (in the heap file or a clustered index), and secondary indexes just contain pointers to the matching rows. Column oriented indexes don't have pointers, it is simply the column containing values. 
+
+_Writing data_
+Data can be written in LSM-Trees where an in-memory structure maintains recent entries and sorted segments are maintained during write to disk. B-Trees don't suit the purpose well for inserting data since seeking and jumping memory locations makes things slow and breaks contiguous data units.
+
+_Materialized Views_
+Since aggregate queries like SUM, AVG are common, we can create a Materialized View - a copy of the results of a query written to DB. It is in contrast to a Virtual view, where nothing is written to DB. When underlying data changes, Materialized View should also change. It can get expensive in regular OLTP databases, but it works well on read-heavy OLAP systems. Data cubes are multi-dimensional Materialized Views where several indexes can be combined.
