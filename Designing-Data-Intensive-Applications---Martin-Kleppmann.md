@@ -148,7 +148,9 @@ They follow a relational approach where all relevant events are recorded as part
 Row oriented store keeps every row in one place (in the heap file or a clustered index), and secondary indexes just contain pointers to the matching rows. Column oriented indexes don't have pointers, it is simply the column containing values. 
 
 _Writing data_
+
 Data can be written in LSM-Trees where an in-memory structure maintains recent entries and sorted segments are maintained during write to disk. B-Trees don't suit the purpose well for inserting data since seeking and jumping memory locations makes things slow and breaks contiguous data units.
 
 _Materialized Views_
+
 Since aggregate queries like SUM, AVG are common, we can create a Materialized View - a copy of the results of a query written to DB. It is in contrast to a Virtual view, where nothing is written to DB. When underlying data changes, Materialized View should also change. It can get expensive in regular OLTP databases, but it works well on read-heavy OLAP systems. Data cubes are multi-dimensional Materialized Views where several indexes can be combined.
