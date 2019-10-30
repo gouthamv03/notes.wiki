@@ -197,5 +197,28 @@ Despite these flaws, JSON, XML, and CSV are good enough for many purposes.
 ### Evolution
 Compatibility is a relationship between one process that encodes the data, and another process that decodes it. There are many ways data can flow from one process to another:
 * Via databases
+
+Data can be written by a service for its own consumption at a later time or for use by other services. Either way, problems of fwd and bkwd compatibility exist. Data outlives code, so older data schemas will live in DB alongside newer schemas. There could be a scenario where new data was written by a service, which was read by an older service into an object that had the older schema and then written back to DB. This may not have the new field when writing out to DB, thereby losing the data. There are ways to handle this. Eg. @JsonAnyGetter, @JsonAnySetter but we should be aware of this and handle it correctly. LinkedIn’s document database Espresso uses Avro for storage, allowing it to use Avro’s schema evolution rules
+
 * Via service calls
-* Via asynchronous message passing 
+Applications can expose API over which clients can reach them. Basics of SOA or microservices arch. Each service can be owned by different teams and talk to each other for a specific function. We can expect old/new versions of service running at the same time.
+
+Web Services : When HTTP is used as the underlying protocol for talking to the service, it is called a web service. REST and SOAP are the popular ones. REST is more easy to use (represents resources as URL, data is usually JSON), SOAP is harder (XML based and relies on tooling support, not readable, can be invoked from code).
+
+RPC : Tries to make a request to a remote net‐ work service look the same as calling a function or method in your programming language, within the same process. Fundamental problems with this - network calls make function run-time unpredictable, timeouts can mean failure anywhere, retries can be done only if server side manages multiple calls idempotently. Talking across different languages is painful.
+Services still exist: gRPC, rest.li (json over http). They use futures, streams (connection open for many not just one request/response). Some of these frameworks also provide service discovery. 
+
+__Compatibility__
+We can make an assumption here that RPC/Web services are usually updated first and clients later. This can make the constraint slightly lesser as responses can only be fwd compatible and requests can only be bkwd compatible.
+If a compatibility-breaking change is required, the service provider often ends up maintaining multiple versions of the service API side by side. For RESTful APIs, common approaches are to use a version number in the URL or in the HTTP Accept header. For services that use API keys to identify a particular client, another option is to store a client’s requested API version on the server and to allow this version selection to be updated through a separate administrative interface.
+
+Webservices using REST are flexible and are preferred for public data, RPC is preferred for internal data transfer. 
+
+* Via asynchronous message passing
+Hybrid between Database and RPC. They are similar to RPC in that a client’s request (usually called a message) is delivered to another process with low latency. They are similar to databases in that the message is not sent via a direct network connection, but goes via an intermediary called a message broker (also called a message queue or message-oriented middleware), which stores the message temporarily. Eg. RabbitMQ, Kafka
+
+Message broker has advantages: It acts as a buffer (producer-consumer problem), retries message delivery, sender doesn't need to know the recipient's network details, sender can broadcast/multicast its message and logically decouples sender and receiver.
+
+General pattern: One process sends a message to a named queue or topic, and the broker ensures that the message is delivered to one or more consumers of or subscribers to that queue or topic. There can be many producers and many consumers on the same topic. A topic provides only one-way dataflow. We need to combine Request/Reply queues to send and receive messages.
+
+`Distributed actor` model launches multiple services listening to brokers and taking action. There may be multiple actors with some on a different machine over the network. Broker takes care of transmitting and receiving messages across the network as well. Compatibility is still a concern when passing messages between nodes running old and new schema. Need to rely on something like Avro for this.
