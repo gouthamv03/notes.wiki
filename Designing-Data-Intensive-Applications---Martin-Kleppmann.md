@@ -3,6 +3,8 @@
 
 [Storage & Retrieval](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Martin-Kleppmann#storage-and-retrieval---what-the-db-does)
 
+[Encoding & Evolution](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Martin-Kleppmann#encoding-and-evolution)
+
 ## Data models
 
 | Relational                    | Document                          |
