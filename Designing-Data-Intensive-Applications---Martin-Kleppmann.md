@@ -158,3 +158,31 @@ _Materialized Views_
 Since aggregate queries like SUM, AVG are common, we can create a Materialized View - a copy of the results of a query written to DB. It is in contrast to a Virtual view, where nothing is written to DB. When underlying data changes, Materialized View should also change. It can get expensive in regular OLTP databases, but it works well on read-heavy OLAP systems. Data cubes are multi-dimensional Materialized Views where several indexes can be combined.
 
 ## Encoding and Evolution
+
+A codebase continues evolving with requirements. Adding new fields to a schema, or editing it in some way happens all the time. Each database model (relational, doc, graph) have some way of handling this. Eg. ALTER table in SQL, directly adding fields in Document model. Application code needs to change to handle the new fields. Because of the way rolling upgrades are done and mobile apps are updated (user-dependent) there can be cases where old and new versions of application and data-model co-exist in all ways. So the application needs to be:
+* Backward compliant - New code able to handle old data
+* Forward compliant - Old code able to handle new data => _This is tricky_
+
+We look at ways to encode data and how different schemas can help with achieving fwd and bkwd compatibility.
+
+### Encoding
+1. In memory data structures are lists, trees etc that make it easy for CPU to operate on a data.
+2. Database or network stream needs to contain this data in a self-contained format. Eg. json, xml
+The translation between the in-memory structure and the database representation is called encoding (also known as serialization or marshalling), and the reverse is called decoding (parsing, deserialization, unmarshalling)
+
+Language specific formats like Java Serializable, Python pickle exist. Problems with these are:
+
+1. Not able to communicate with programs encoding in other formats/languages. Transmitting data in this format between programs makes it hard to move away from the language.
+2. Allowing load of this data and instantiating class objects is a security risk
+3. Versioning is an afterthought and there are problems with fwd and bkwd compatibility
+4. Efficiency may also be low like with Java's in-built serialization
+
+Standardized encodings
+JSON, XML, CSV, Binary variants are popular language-independent formats. These are preferred but have some minor drawbacks:
+
+1. Numbers and string with numbers are often not identified correctly in XML. JSON can distinguish between strings and numbers but not Integer/Floating point and accuracy.
+2. JSON/XML support Unicode but not binary formats well. Binary encoding with base64 works but can increase size by 33%.
+3. Use of XML schemas is fairly widespread, but many JSON-based tools don’t bother using schemas. CSV is a bit vague and not all interpreters correctly implement rules the same way.
+
+Despite these flaws, JSON, XML, and CSV are good enough for many purposes. I
+
