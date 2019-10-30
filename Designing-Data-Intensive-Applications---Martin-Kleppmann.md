@@ -195,8 +195,7 @@ Despite these flaws, JSON, XML, and CSV are good enough for many purposes.
 * Avro also works nicely with dynamic languages (js, ruby, py) since it doesn't need code generation like with protobufs
 
 ### Evolution
-Compatibility is a rela‐ tionship between one process that encodes the data, and another process that decodes it. There are many ways data can flow from one process to another:
+Compatibility is a relationship between one process that encodes the data, and another process that decodes it. There are many ways data can flow from one process to another:
 * Via databases
-
 * Via service calls
 * Via asynchronous message passing 
