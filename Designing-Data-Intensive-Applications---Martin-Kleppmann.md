@@ -154,3 +154,5 @@ Data can be written in LSM-Trees where an in-memory structure maintains recent e
 _Materialized Views_
 
 Since aggregate queries like SUM, AVG are common, we can create a Materialized View - a copy of the results of a query written to DB. It is in contrast to a Virtual view, where nothing is written to DB. When underlying data changes, Materialized View should also change. It can get expensive in regular OLTP databases, but it works well on read-heavy OLAP systems. Data cubes are multi-dimensional Materialized Views where several indexes can be combined.
+
+## Encoding and Evolution
