@@ -184,5 +184,19 @@ JSON, XML, CSV, Binary variants are popular language-independent formats. These 
 2. JSON/XML support Unicode but not binary formats well. Binary encoding with base64 works but can increase size by 33%.
 3. Use of XML schemas is fairly widespread, but many JSON-based tools don’t bother using schemas. CSV is a bit vague and not all interpreters correctly implement rules the same way.
 
-Despite these flaws, JSON, XML, and CSV are good enough for many purposes. I
+Despite these flaws, JSON, XML, and CSV are good enough for many purposes.
 
+* Binary encoding techniques that produce tinier versions of data are also available. Eg. Google protobuf, Facebook thrift, Messagepack. Google protobuf requires a programmer to define a schema of the model. It has utils to auto-generate code for the classes in any language. Data is then composed with `tags` for fieldnames, `data type` (string,int each represented as 0, 1 etc), `length` of data to follow, `data` blob. 
+* If a field value is not set, it is simply omitted from the encoded record. Thus, adding or removing a field becomes easier. If a field is removed, it is simply not passed. If a new field is added but passed to older code, it will ignore the tag or field that it doesn't understand. Only caveat is to make newly added fields optional/with default value and not as required fields.
+* Changing the data type of a field is problematic. Eg. Int32 can be read as Int64. Protobufs dont have a list/array but has the `repeated` field. So a field can be changed from variable to repeated variable (list) for fwd/bkwd compatibility. Old code would only pick last element of the list.
+* Apache avro does something similar, but it completely drops the index and type fields leaving only length and data. It does this by comparing the writer and reader schema and ignoring elements that don't show up in one or the other. When adding a new field, schema should include a default value that can be used if older schema write data is read by a newer schema reader.
+* Avro's Writer and reader schema can be shared once at the beginning in a file-write or network handshake; a version number included in Db entries to indicate the schema on it.
+* Avro schema can also be auto-gen from database schema
+* Avro also works nicely with dynamic languages (js, ruby, py) since it doesn't need code generation like with protobufs
+
+### Evolution
+Compatibility is a rela‐ tionship between one process that encodes the data, and another process that decodes it. There are many ways data can flow from one process to another:
+* Via databases
+
+* Via service calls
+* Via asynchronous message passing 
