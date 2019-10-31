@@ -7,3 +7,4 @@
 
 * [Encoding & Evolution](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Foundations-of-Data-Systems#encoding-and-evolution)
 
+## [Distributed Data](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data)
