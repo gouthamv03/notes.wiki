@@ -93,5 +93,5 @@ Portfolios are split in 2 ways:
 * Style - International or Domestic and within it: Large-cap, mid-cap, small-cap, value, growth
 * Sector - Healthcare, Tech, Energy, Financial, Utilities etc
 
-
+Keep international ETF in non-retirement accounts. The foreign tax can be written off against U.S taxes if it is in a regular account but not in a retirement account.
 
