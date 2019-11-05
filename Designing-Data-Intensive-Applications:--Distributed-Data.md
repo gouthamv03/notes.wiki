@@ -8,7 +8,8 @@ Reasons to have data distributed on multiple machines:
 3. Latency: Geographically distributed data centers provide faster access in different regions
 
 ### How to scale?
-* Vertical scaling
+*** Vertical scaling:**
+
 Add more CPU, memory, disk to build a single large machine. Single OS manages all these.
 
 _Shared memory architecture_: All components treated as a single machine. Drawbacks:
@@ -19,5 +20,6 @@ _Shared memory architecture_: All components treated as a single machine. Drawba
 
 _Shared disk architecture_: Disk is distributed and connected over fast network. Contention and lock-overhead limit the scalability
 
-* Horizontal scaling
+*** Horizontal scaling**
+
 _Shared nothing architecture_:
