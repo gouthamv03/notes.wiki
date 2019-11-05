@@ -1,5 +1,9 @@
 ## Topics
 
+[Scaling to Higher Load](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data#scaling-to-higher-load)
+
+[Replication](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data#replication)
+
 ## Scaling to Higher Load
 
 Reasons to have data distributed on multiple machines:
@@ -38,3 +42,50 @@ Several nodes exist, each with their own system configurations and connected ove
 Eg. System that has data split into partitions, with each partition replicated one or more times.
 
 ## Replication
+
+Replication means copying over the entire dataset to each node. The main challenge is in handling changes to the replicated data or keeping nodes in sync. Three popular algorithms for replicating changes between nodes:
+
+* Single-leader
+* Multi-leader
+* Leaderless replication
+
+### Leaders and followers
+Each node that stores a copy of the database is called a replica. With multiple replicas, we need to update each replica on a change. Most common solution is Leader-based replication (AKA leader/follower or active/passive or master/slave).
+1. Leader is chosen and handles all write requests. During a write, leader updates its local storage and then streams the change log to the Follower nodes.
+2. Follower nodes process the writes in the same order they are received.
+3. Client can send read requests to Leader or Followers.
+Used by Postgres, Mysql, Mongo and also message-brokers Kafka, RabbitMq.
+
+**Synchronous vs Asynchronous replication**
+
+* Synchronous: Leader waits for Follower to process the change before returning OK to the client. Advantage is that all nodes have the newest copy. Disadvantage is the delay and possible halt if followers don't respond.
+* Asynchronous: Leader does not wait for Followers to process the change before returning OK to the client. Advantage is the fast response time. Disadvantage is that data might be completely lost if Leader fails or Followers are not able to update. This is still widely used.
+* Semi-Synchronous: Leader waits for one follower to respond. It is impractical for all followers to be synchronous: any one node outage would cause the whole system to grind to a halt. In practice, if you enable synchronous replication on a database, it usually means that one of the followers is synchronous, and the others are asynchronous. If the synchronous follower becomes unavailable or slow, one of the asynchronous followers is made synchronous. This guarantees that you have an up-to-date copy of the data on at least two nodes: the leader and one synchronous follower.
+
+**Setting up new followers**
+
+When a follower node is added to handle additional load, it needs to replicate data on the Leader. We can't lock the database to further updates while this copy is happening. So this is done by copying a snapshot of the leader's database at a certain time. Then requesting the Leader for any updates since the snapshot-time. Once the follower has _caught-up_, it can process updates normally.
+
+**Handling Node Outages**
+
+* Follower node goes down: Catch-up recovery: Request leader for any updates since the last time data was received. Catch-up to the current writes and process normally
+* Leader node goes down: Failover: Promote a Follower to be a Leader. Client writes should be pointed to the new leader. Followers start processing data from the new Leader.
+
+An automatic failover process usually consists of the following steps:
+
+1. Determining that the leader has failed: Several things can go wrong. Monitor for those and assume no response in some time interval implies that the Leader is dead
+2. Choosing a new leader: Can be done by election between Follower nodes or by a separate Controller node. Best candidate is the one with latest writes.
+3. Reconfigure system to use new leader: Clients should send data to the new leader. Old leader should not come back up and behave like a leader. It should recognize the new leader and become a Follower node.
+
+Possible problems include:
+1. If Follower does updates asynchronously, data from Leader may not have been updated. In the meantime, new leader will have accepted writes that could conflict with old leader. In this case, old leader's data is usually just dropped.
+2. When data is shared with other dependent systems via primary keys, for eg, inconsistencies can happen. Previous leader in this DB writes some data and another DB keeps track using primary key. Previous leader dies and its data is thrown. New leader uses same primary keys which may point to inconsistent data in the other DB. 
+3. Two nodes start acting as leaders causing data corruption. Called split-brain. Need to convert one leader to follower safely.
+4. Wait time before declaring a leader dead should be balanced. Short timeout can cause unnecessary timeouts during heavy system or network load.
+
+### Implementation of Replication Logs
+
+**Statement-based replication**
+
+Send the write statement to the followers. For a relational database, this means that every INSERT, UPDATE, or DELETE statement is forwarded to followers who process the statements. There are problems with statements like RAND or NOW that may cause different execution outputs on each Follower. Statements that use an conditional like WHERE should be executed exactly in sequence. This is a problem when there are multiple concurrently executing transactions. Other replication techniques are preferred.
+
