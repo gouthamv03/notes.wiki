@@ -85,17 +85,16 @@ Possible problems include:
 
 ### Implementation of Replication Logs
 
-**Statement-based replication**
-
+**Statement-based replication** : 
 Send the write statement to the followers. For a relational database, this means that every INSERT, UPDATE, or DELETE statement is forwarded to followers who process the statements. There are problems with statements like RAND or NOW that may cause different execution outputs on each Follower. Statements that use an conditional like WHERE should be executed exactly in sequence. This is a problem when there are multiple concurrently executing transactions. Other replication techniques are preferred.
 
-**Write-Ahead Log (WAL) shipping**
+**Write-Ahead Log (WAL) shipping** : 
 Log file is used as an append-only data store for different databases. This can be streamed to followers, who can process and save data in the same way as the leader. The disadvantage is that WAL is low-level and describes which disk blocks changed. When database storage format changes between DB versions, followers and leaders on different versions won't interpret the WAL correctly. It would result in downtimes during upgrade
 
-**Logical (row-based) log replication**
+**Logical (row-based) log replication** : 
 An alternative is to use different log formats for replication and for the storage engine, which allows the replication log to be decoupled from the storage engine internals. This _logical log_ for a relational database is usually a sequence of records describing writes to database tables at the granularity of a row. Since it is decoupled upgrades can happen without downtime and this data can even be shipped to external systems.
 
-**Trigger-based replication**
+**Trigger-based replication** : 
 A trigger lets you register custom application code that is automatically executed when a data change happens. That external process can then apply any necessary application logic and replicate the data change to another system. It has a higher cost, so may be only for specific use-cases.
 
 ### Replication Lag
