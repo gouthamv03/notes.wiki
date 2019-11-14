@@ -95,3 +95,11 @@ Log file is used as an append-only data store for different databases. This can 
 **Logical (row-based) log replication**
 An alternative is to use different log formats for replication and for the storage engine, which allows the replication log to be decoupled from the storage engine internals. This _logical log_ for a relational database is usually a sequence of records describing writes to database tables at the granularity of a row. Since it is decoupled upgrades can happen without downtime and this data can even be shipped to external systems.
 
+**Trigger-based replication**
+A trigger lets you register custom application code that is automatically executed when a data change happens. That external process can then apply any necessary application logic and replicate the data change to another system. It has a higher cost, so may be only for specific use-cases.
+
+### Replication Lag
+When leader handles writes and replicates data on followers, we can redirect read requests to the followers.
+In case of asynchronous replication, there is a lag between a leader receiving a write and a follower getting the update. So older data may be returned by the follower. This inconsistency is just a temporary state, the followers will eventually catch up and become consistent with the leader. Hence, the term eventual consistency.
+
+###Reading Your Own Writes
