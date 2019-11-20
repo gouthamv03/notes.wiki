@@ -101,4 +101,23 @@ A trigger lets you register custom application code that is automatically execut
 When leader handles writes and replicates data on followers, we can redirect read requests to the followers.
 In case of asynchronous replication, there is a lag between a leader receiving a write and a follower getting the update. So older data may be returned by the follower. This inconsistency is just a temporary state, the followers will eventually catch up and become consistent with the leader. Hence, the term eventual consistency.
 
-###Reading Your Own Writes
+**Reading Your Own Writes**
+
+Sometimes a user wants to update a piece of info and see it updated on his page. This is called _Read-after-write_ consistency. With a scheme like eventual consistency, writes are to a leader may not have propagated to followers. So reads may not return the latest change. To avoid this:
+1. Application can read from the leader for the user who is writing data
+2. Application can track when the last update happens and always read from leader for the next minute
+3. Application can pass a timestamp of its last write. Reads are to be done only from followers who have an updated timestamp of this time. The timestamp could be a logical timestamp (something that indicates ordering of writes, such as the log sequence number) or the actual system clock.
+4. If datacenters are spread out, data needs to get routed to the leader. If Read-after-write needs to be maintained across devices, we can't use a timestamp read from the client because the clients are different
+
+**Monotonic Reads**
+
+If a user reads from replicas with different lags, we may see information moving back in time. Comments disappear, pages change etc. To avoid this, a schema called _Monotonic reads_ is used. This doesn't guarantee strong consistency, but atleast guarantees that data moves forward in time. One way of achieving monotonic reads is to make sure that each user always makes their reads from the same replica (different users can read from different replicas).
+
+**Consistent Prefix Reads**
+
+Another anomaly could be where lag causes causality to not be met. Eg. Answer showing up before a Question. This requires a guarantee of _consistent prefix reads_. This guarantee says that if a sequence of writes happens in a certain order, then anyone reading those writes will see them appear in the same order. This is a particular problem in partitioned (sharded) databases. Different partitions operate independently, so there is no global ordering of writes. One solution is to make sure that writes that are related to each other are written to the same partition.
+
+**Solutions for Replication Lag**
+Transactions exist: they are a way for a database to provide stronger guarantees so that the application can be simpler. These have been there on single-node systems for a long time, but have been abandoned in favor of performance and availability.
+
+### Multi-Leader Replication
