@@ -121,3 +121,61 @@ Another anomaly could be where lag causes causality to not be met. Eg. Answer sh
 Transactions exist: they are a way for a database to provide stronger guarantees so that the application can be simpler. These have been there on single-node systems for a long time, but have been abandoned in favor of performance and availability.
 
 ### Multi-Leader Replication
+When a single leader manages all writes, that becomes a performance bottle-neck and single point of failure. Alternatively, multi-leader systems can be used. All leaders act as followers to each other. Generally considered risky. Use case is mainly for geo-distributed DB with nodes in multiple datacenters. We can configure 1 leader in each datacenter and avoid issues like network latency for writes. An extension of this can be a client device that has its own offline database but syncs data to the cloud whenever it comes online. Eg.CouchDB. Applications for parallel editing like Google docs also face a similar problem. This collaboration model is equivalent to single-leader replication with transactions on the leader.
+
+**Handling Write Conflicts**
+
+Managing conflicts is the biggest problem with multi-leader replication systems.
+
+_Synchronous vs Asynchronous_
+
+In a single-leader database, the second writer will either block and wait for the first write to complete, or abort the second write transaction, forcing the user to retry the write. On the other hand, in a multi-leader setup, both writes are successful, and the conflict is only detected asynchronously at some later point in time. At that time, it may be too late to ask the user to resolve the conflict. In principle, this can be made synchronous. If you want synchronous conflict detection, you might as well just use single-leader replication.
+
+_Conflict avoidance_
+
+The simplest strategy for dealing with conflicts is to avoid them: if the application can ensure that all writes for a particular record go through the same leader, then conflicts cannot occur. Since many implementations of multi-leader replication handle conflicts quite poorly, avoiding conflicts is a frequently recommended approach. 
+
+_Converging toward a consistent state_
+
+There are various ways of achieving convergent conflict resolution:
+1. Give each write a unique id or timestamp. The one with latest timestamp or greatest UUID wins.
+2. Merge values somehow
+3. Store both values and let app/human resolve it (Can be done during write to db or read from db. In both cases, some handler is invoked to resolve)
+
+_Automatic Conflict Resolution_
+
+Conflict-free replicated datatypes (CRDT): family of data structures for sets, maps, ordered lists, counters, etc. that can be concurrently edited by multiple users, and which automatically resolve conflicts in sensible ways. CRDTs use 2-way merges
+
+Mergeable persistent data structures: track history explicitly, similarly to the Git version control system, and use a three-way merge function
+
+Operational transformation: collaborative editing like Google docs. Designed particularly for concurrent editing of an ordered list of items, such as the list of characters that constitute a text document
+
+### Multi-Leader Replication Topologies
+
+Circular, Star or All-to-All topology. In Circular topology, nodes are arranged in a ring and writes are passed from one node to the other. In Star topology, nodes are arranged in a tree structure and writes are passed from root to leaves. **Each node maintains a unique id that it appends to a write. If it sees it's own id in a write packet, it ignores it since it was already processed. The negative is that if one node fails, message doesn't get through to the ones that depend on it to pass the message. No such problem in All-to-All topology.
+
+In All-to-All the problem of replication lag or the causality problem can happen if one leader propagates writes faster than another.  Using Timestamp is not foolproof since Leaders may not be sufficiently in sync. To order these events correctly, a technique called _version vectors_ can be used.
+ 
+### Leaderless Replication
+
+In Single and Multi leader approaches, we send writes to one or more leaders who eventually propagate the data. In Leaderless replication, writes are pushed to all nodes by the client or a co-ordinator node. Eg. Amazon dynamo, Cassandra.
+
+When a DB node is down, other nodes can accept writes. If a Quorum is reached, the write is considered successful.  But if a client requests data from a node that was down, it will return old data. To avoid this, client read requests are also sent to several nodes in parallel.
+
+When the node comes up again, it needs to catch-up with data from the other nodes. It can do this by:
+1. Read repair: When client sees mismatching data, it can write back the latest data to the node with old data
+2. Anti-entropy process: Separate thread that constantly looks for differences in the data between replicas and copies any missing data from one replica to another
+
+**Quorum**
+
+This defines how many nodes will respond OK for a write to be considered successful. Similarly, at least these many nodes need to be read to be sure that an up to date entry is seen. The quorum condition, w + r > n, allows the system to tolerate unavailable nodes. w is num of writes for quorum, r is num of reads for quorum, n is total num of nodes. If fewer than the required w or r nodes are available, writes or reads return an error.
+
+With a smaller w and r you are more likely to read stale values, because it’s more likely that the read didn’t include the node with the latest value. On the upside, this configuration allows lower latency and higher availability.
+
+If a write succeeded on some replicas but failed on others (for example because the disks on some nodes are full), and overall succeeded on fewer than w replicas, it is not rolled back on the replicas where it succeeded. This means that if a write was reported as failed, subsequent reads may or may not return the value from that write.
+
+**Monitoring staleness**
+
+Something like replication lag can be measured for Single or Multi-leader environments. However, measuring staleness in Leaderless replication is harder. Can be measured in terms of stale entries seen during Read repair.
+
+### Sloppy Quorums and Hinted Handoff
