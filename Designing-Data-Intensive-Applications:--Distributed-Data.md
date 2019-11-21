@@ -178,4 +178,15 @@ If a write succeeded on some replicas but failed on others (for example because 
 
 Something like replication lag can be measured for Single or Multi-leader environments. However, measuring staleness in Leaderless replication is harder. Can be measured in terms of stale entries seen during Read repair.
 
-### Sloppy Quorums and Hinted Handoff
+**Sloppy Quorums and Hinted Handoff**
+Sometimes the number of nodes you need for a quorum may not be reachable or available. The whole write need not fail in this case. We can update the available nodes to reach the quorum count even if they are nodes on which the value usually resides. This is called _sloppy quorum_. Once the network interruption is fixed, any writes that one node temporarily accepted on behalf of another node are sent to the appropriate “home” nodes. This is called _hinted handoff_. In this way, it helps with write availability.
+
+Leaderless replication is also suitable for multi-datacenter operation. In one form, data can be written to nodes across data centers and checked for quorum. In another form, quorum can be checked only for a local datacenter and separate sync with a remote datacenter managed like in multi-leader replication.
+
+### Detecting Concurrent Writes
+
+If multiple leaders accept writes, the same record can be updated in parallel. Some techniques for conflict resolution:
+
+**Last write wins (discarding concurrent writes)**
+
+We can attach a timestamp to each write, pick the biggest timestamp as the most recent, and discard any writes with an earlier timestamp. This conflict resolution algorithm, called last write wins (LWW). If losing data is not acceptable, LWW is a poor choice for conflict resolution.
