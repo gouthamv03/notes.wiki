@@ -11,3 +11,5 @@
 * [Scaling to Higher Load](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data#scaling-to-higher-load)
 
 * [Replication](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data#replication)
+
+* [Partitioning](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data#partitioning)
