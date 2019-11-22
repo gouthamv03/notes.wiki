@@ -4,6 +4,8 @@
 
 [Replication](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data#replication)
 
+[Partitioning](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data#partitioning)
+
 ## Scaling to Higher Load
 
 Reasons to have data distributed on multiple machines:
@@ -185,8 +187,29 @@ Leaderless replication is also suitable for multi-datacenter operation. In one f
 
 ### Detecting Concurrent Writes
 
-If multiple leaders accept writes, the same record can be updated in parallel. Some techniques for conflict resolution:
+Whenever you have two operations A and B, there are three possibilities: either A happened before B, or B happened before A, or A and B are concurrent. If multiple leaders accept writes, the same record can be updated in parallel. For defining concurrency, exact time doesn’t matter: we simply call two operations concurrent if they are both unaware of each other.
+
+ Some techniques for conflict resolution:
 
 **Last write wins (discarding concurrent writes)**
 
 We can attach a timestamp to each write, pick the biggest timestamp as the most recent, and discard any writes with an earlier timestamp. This conflict resolution algorithm, called last write wins (LWW). If losing data is not acceptable, LWW is a poor choice for conflict resolution.
+
+**The “happens-before” relationship and concurrency**
+
+If B is doing an increment on an a value being currently written by A, then there is causality. A should happen-before B. Algo to determine if operations are concurrent:
+
+1. As the DB, track each write operation on the DB with a version and return all the values currently held in DB along with version. 
+2. As a client, merge the _new_ values returned from DB on a write
+3. As a client, mention the version number you last received when writing some data
+4. As the DB, update versions to newer ones when merged values are returned to the client
+5. Merge values by Last version or Last timestamp or Union of all values.
+6. Process deletes with tombstones
+
+**Version Vectors**
+
+Similar to above flow but extended for multi-leader topologies. 
+
+Need to use a version number per replica as well as per key. Each replica increments its own version number when processing a write, and also keeps track of the version numbers it has seen from each of the other replicas. The collection of version numbers from all the replicas is called a version vector.
+
+## Partitioning
