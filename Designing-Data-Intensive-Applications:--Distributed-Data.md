@@ -242,4 +242,13 @@ The hashing technique has the drawback that it loses the ability to do efficient
 
 This could still rarely cause a skewed workload. The application then needs to step in and manage the problem by adding a small offset in the key for eg. 
 
-### Partitioning and Secondary Indexes
+## Partitioning and Secondary Indexes
+Secondary indexes are used to search for a certain property in entries. They don’t map neatly to partitions. There are two main approaches to partitioning a database with secondary indexes:
+* Document-based partitioning
+* Term-based partitioning
+
+### Partitioning Secondary Indexes by Document
+
+### Partitioning Secondary Indexes by Term
+
+## Rebalancing Partitions
