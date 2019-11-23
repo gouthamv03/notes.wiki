@@ -213,3 +213,33 @@ Similar to above flow but extended for multi-leader topologies.
 Need to use a version number per replica as well as per key. Each replica increments its own version number when processing a write, and also keeps track of the version numbers it has seen from each of the other replicas. The collection of version numbers from all the replicas is called a version vector.
 
 ## Partitioning
+
+Partitioning is a way of intentionally breaking a large database down into smaller ones. The main reason for wanting to partition data is scalability. Different partitions can be placed on different nodes in a shared-nothing (horizontally-scaled) cluster.
+
+### Partitioning and Replication
+Partitioning is usually combined with replication so that copies of each partition are stored on multiple nodes. This means that, even though each record belongs to exactly one partition, it may still be stored on several different nodes for fault tolerance.
+
+A node may store more than one partition. If a leader–follower replication model is used, each partition’s leader is assigned to one node, and its followers are assigned to other nodes. Each node may be the leader for some partitions and a follower for other partitions. So a write to node1 will propagate to node2 and node3 which accept this data as followers. In turn data written to node2 will propagate to node1 and node3 which accept it as followers.
+
+### Partitioning of Key-Value Data
+Partitioning requires that we spread data out to several nodes. If the partitioning is unfair, so that some partitions have more data or queries than others, we call it _skewed_. A partition with disproportionately high load is called a _hot spot_. Some ways of partitioning:
+
+**Random Assignment**
+
+This may lead to an even load, but we don't know which partition to read data from.
+
+**Partitioning by Key Range**
+
+Assign a continuous range of keys to each partition. The ranges of keys are not necessarily evenly spaced, because your data may not be evenly distributed. The partition boundaries might be chosen manually by an administrator, or the database can choose them automatically.
+
+Within each partition, we can keep keys in sorted order making range scans and bulk reads easier. However, the downside of key range partitioning is that certain access patterns can lead to hot spots. Eg. Queries by date-range may keep today's partition extra busy while others are idle. Simple optimization is to make the Key not just a timestamp but also order by another field like name.
+
+**Partitioning by Hash of Key**
+
+Because of this risk of skew and hot spots, many distributed datastores use a hash function to determine the partition for a given key. A good hash function takes skewed data and makes it uniformly distributed. Eg. Cassandra and MongoDB use MD5. Once you have a suitable hash function for keys, you can assign each partition a range of hashes. The partition boundaries can be evenly spaced, or they can be chosen pseudorandomly (called _consistent hashing_, this avoids the need for central control or distributed consensus. Better name is _hash partitioning_).
+
+The hashing technique has the drawback that it loses the ability to do efficient range-querying as data is spread out. So queries need to go out to multiple partitions. Cassandra achieves a compromise between the two partitioning strategies. It uses the primary key as a hash function and the secondary key for range queries.
+
+This could still rarely cause a skewed workload. The application then needs to step in and manage the problem by adding a small offset in the key for eg. 
+
+### Partitioning and Secondary Indexes
