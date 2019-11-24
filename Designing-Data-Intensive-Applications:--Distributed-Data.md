@@ -263,3 +263,17 @@ The process of moving load from one node in the cluster to another is called _re
 3. DB continues working while rebalancing happens
 
 ### Strategies for Rebalancing
+
+**How not to do it: hash mod N**
+
+If we do Hash mod N with N being number of nodes, we will start with a particular partition for each data point. If the number of nodes changes the position of these data points needs to be adjusted again. Such frequent moves make rebalancing excessively expensive.
+
+**Fixed number of partitions**
+
+Create many more partitions than there are nodes, and assign several partitions to each node. For example, a database running on a cluster of 10 nodes may be split into 1,000 partitions from the outset so that approximately 100 partitions are assigned to each node. if new nodes are added, existing partitions are moved to the new node. 
+
+Only entire partitions are moved between nodes. The number of partitions does not change, nor does the assignment of keys to partitions. The only thing that changes is the assignment of partitions to nodes. Used by Elasticsearch. Finding the right balance of number of nodes and partitions important - can't have too few or too much of either.
+
+**Dynamic partitioning**
+
+
