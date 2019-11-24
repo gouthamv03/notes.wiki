@@ -276,4 +276,8 @@ Only entire partitions are moved between nodes. The number of partitions does no
 
 **Dynamic partitioning**
 
-Dynamically adjust size of partitions. When a partition exceeds a configured size, it is split into two partitions so that approximately half of the data ends up on each side of the split. Each partition is assigned to one node, and each node can handle multiple partitions, like in the case of a fixed number of partitions.
+Dynamically adjust size of partitions. When a partition exceeds a configured size, it is split into two partitions so that approximately half of the data ends up on each side of the split. Each partition is assigned to one node, and each node can handle multiple partitions. An advantage of dynamic partitioning is that the number of partitions adapts to the total data volume. 
+
+Partitioning proportionally to nodes:
+
+
