@@ -248,7 +248,10 @@ Secondary indexes are used to search for a certain property in entries. They don
 * Term-based partitioning
 
 ### Partitioning Secondary Indexes by Document
+In this approach, each partition is completely separate: each partition maintains its own secondary indexes, covering only the documents in that partition. So Partition1 has secondary indexes for documents in Partition1, Partition2 has secondary indexes for documents in Partition2. When we query, we need to read all partitions and combine the results. This approach to querying a partitioned database is sometimes known as _scatter/gather_. This is more expensive in reads and prone to latency amplification.
 
 ### Partitioning Secondary Indexes by Term
+Rather than each partition keeping secondary indexes for its own document, a global index can be created by search terms. This global index is then split across partitions. Eg. Ids of Red cars from all partitions will be saved on a single partition, while Black cars might be on another. These are partitioned by the term and hence the name.
+This is more expensive for writes, especially to update data on other partitions but makes reads faster.
 
 ## Rebalancing Partitions
