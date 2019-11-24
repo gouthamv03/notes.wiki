@@ -255,3 +255,11 @@ Rather than each partition keeping secondary indexes for its own document, a glo
 This is more expensive for writes, especially to update data on other partitions but makes reads faster.
 
 ## Rebalancing Partitions
+The process of moving load from one node in the cluster to another is called _rebalancing_. Eg. Nodes need more CPU, RAM or disk, DB should be able to handle one of the nodes failing.
+
+**Outcomes of rebalancing:**
+1. Nodes have equal distribution of data
+2. Data transfer happens in the most efficient fashion, so only the minimum reqd. amount of data moves around
+3. DB continues working while rebalancing happens
+
+### Strategies for Rebalancing
