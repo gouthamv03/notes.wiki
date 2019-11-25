@@ -262,6 +262,8 @@ The process of moving load from one node in the cluster to another is called _re
 2. Data transfer happens in the most efficient fashion, so only the minimum reqd. amount of data moves around
 3. DB continues working while rebalancing happens
 
+Note that rebalancing can be done manually or automatically. Auto is faster, but might trigger rebalances when they are not really necessary, like when a node is having temporary data overload.
+
 ### Strategies for Rebalancing
 
 **How not to do it: hash mod N**
@@ -272,7 +274,7 @@ If we do Hash mod N with N being number of nodes, we will start with a particula
 
 Create many more partitions than there are nodes, and assign several partitions to each node. For example, a database running on a cluster of 10 nodes may be split into 1,000 partitions from the outset so that approximately 100 partitions are assigned to each node. if new nodes are added, existing partitions are moved to the new node. 
 
-Only entire partitions are moved between nodes. The number of partitions does not change, nor does the assignment of keys to partitions. The only thing that changes is the assignment of partitions to nodes. Used by Elasticsearch. Finding the right balance of number of nodes and partitions important - can't have too few or too much of either.
+Only entire partitions are moved between nodes. The number of partitions does not change, nor does the assignment of keys to partitions. The only thing that changes is the assignment of partitions to nodes. Used by ElasticSearch. Finding the right balance of number of nodes and partitions important - can't have too few or too much of either.
 
 **Dynamic partitioning**
 
@@ -280,6 +282,25 @@ Dynamically adjust size of partitions. When a partition exceeds a configured siz
 
 **Partitioning proportionally to nodes**
 
-With both fixed and dynamic partitioning, the number of partitions is proportional to the size of the dataset, not to the number of nodes. The other option is to make the number of partitions is proportional to the number of nodes. Maintain a fixed number of partitions per node. 
+With both fixed and dynamic partitioning, the number of partitions is proportional to the size of the dataset, not to the number of nodes. The other option is to make the number of partitions proportional to the number of nodes.
 
+Maintain a fixed number of partitions per node. If nodes are constant, partitions grow in size. If a new node is added, there are a fixed number of new partitions created for that node and load redistributed from other partitions, so their size goes down. If a node is deleted, partitions in other nodes take on more load. Eg, Cassandra
+
+## Request Routing
+
+This is a problem of _Service Discovery_. Where do we find the data needed? Which Partition in which node? As both data and partitions can move over time, this needs to be tracked. These approaches are possible:
+
+1. Clients make requests to any node. Node returns data if it is in the local partition, or forwards request to the appropriate partition and passes the reply back to the client.
+2. Maintain a routing layer that handles only routing (no data saved) and acts as a partition-aware load balancer
+3. Require clients to know where data is located
+
+Many distributed data systems rely on a separate coordination service such as ZooKeeper to keep track of this cluster metadata. Each node registers itself in ZooKeeper, and ZooKeeper maintains the authoritative mapping of partitions to nodes. Other actors, such as the routing tier or the partitioning-aware client, can subscribe to this information in ZooKeeper. When nodes or added or removed, ZooKeeper is updated. Used in Kafka, HBase.
+Eg. Zookeeper can maintain a table of Partition key range : Partition number : Node number : IP address.
+
+Cassandra uses Gossip protocol so that nodes communicate among each other (approach1). This model puts more complexity in the database nodes but avoids the dependency on an external coordination service such as ZooKeeper.
+
+Couchbase doesn't rebalance and nodes directly keep the routing layer updated on latest state.
+
+### Parallel Query Execution
+_Massively parallel processing_ (MPP) relational database products, often used for analytics, are much more sophisticated in the types of queries they support. A typical data warehouse query contains several join, filtering, grouping, and aggregation operations. The MPP query optimizer breaks this complex query into a number of execution stages and partitions, many of which can be executed in parallel on different nodes of the database cluster. Queries that involve scanning over large parts of the dataset particularly benefit from such parallel execution.
 
