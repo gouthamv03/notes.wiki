@@ -18,3 +18,8 @@ Idea of ACID consistency is that there are certain statements that must always b
 Consistency is more a property of the application than that of a DB. Some cases where DB can check is for Uniqueness or foreign key constraints.
 
 ### Isolation
+Isolation is when concurrent transactions don't step on each others toes. Eg. 2 transactions incrementing the same record should behave as if they happened one after another. It is the appearance _serializability_ even when operations might have happened concurrently.
+
+### Durability
+Durability is the promise that once a transaction has committed successfully, any data it has written will not be forgotten, even if there is a hardware fault or the database crashes. In practice, there is no one technique that can provide absolute guarantees. There are only various risk-reduction techniques, including writing to disk, replicating to remote machines, and backups — and they can and should be used together.
+
