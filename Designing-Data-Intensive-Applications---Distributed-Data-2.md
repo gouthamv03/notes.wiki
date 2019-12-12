@@ -38,3 +38,22 @@ Atomicity is required for multi-object writes. RDBMS have foreign key references
 
 ### Handling errors and aborts
 ACID databases work on the philosophy that if the database is in danger of violating its guarantee of atomicity, isolation, or durability, it would rather abandon the transaction entirely than allow it to remain half-finished. Databases with leaderless replication usually don't guarantee this, instead providing a best-effort guarantee. On failure, there may be partial writes. The app should manage recovery on failure.
+Although abort-and-retry is popular, it may cause other issues:
+1. If transaction succeeded but the Database 'Ack' dint reach the application, it will redo the same operation
+2. If transactions are failing due to overload, retry will only make it worse
+3. If the commit has other side effects like sending out an email, a retry may result in a re-send of email also. (Two-phase commit can help here)
+
+## Weak Isolation Levels
+If two transactions don’t touch the same data, they can safely be run in parallel, because neither depends on the other. Concurrency issues (race conditions) come into play when 2 transactions try to update the same data.
+
+Databases have long tried to hide concurrency issues from developers by providing _Transaction isolation_. Serializable isolation means that the database guarantees that transactions have the same effect as if they ran serially. This is costly though, and many DBs only provide _weak isolation_ and protect against some, not all, types of concurrency issues. The following are some weak isolation levels and problems that can happen with them:
+
+### Read Committed
+The most basic level of transaction isolation is read committed. It makes two guarantees:
+1. When reading from the database, you will only see data that has been committed (no dirty reads).
+2. When writing to the database, you will only overwrite data that has been committed (no dirty writes).
+
+Recap: Committed here means that all operations in that transaction have happened successfully.
+
+Implementation: Dirty writes can be handled by letting a transaction hold a row lock on that object. Another transaction can lock that row only after the previous transaction has completed and released the lock. Dirty reads can be handled in the same way - lock the row value so a write can't change it during read, but this ends up making reads too slow. The more popular option is to save the old value of a row when a write starts, and return the old value for reads until the transaction is committed.
+
