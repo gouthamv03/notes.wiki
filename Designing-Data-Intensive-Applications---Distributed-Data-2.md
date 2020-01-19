@@ -46,14 +46,44 @@ Although abort-and-retry is popular, it may cause other issues:
 ## Weak Isolation Levels
 If two transactions don’t touch the same data, they can safely be run in parallel, because neither depends on the other. Concurrency issues (race conditions) come into play when 2 transactions try to update the same data.
 
+### Transaction isolation
 Databases have long tried to hide concurrency issues from developers by providing _Transaction isolation_. Serializable isolation means that the database guarantees that transactions have the same effect as if they ran serially. This is costly though, and many DBs only provide _weak isolation_ and protect against some, not all, types of concurrency issues. The following are some weak isolation levels and problems that can happen with them:
 
-### Read Committed
+**Read Committed**
+
 The most basic level of transaction isolation is read committed. It makes two guarantees:
-1. When reading from the database, you will only see data that has been committed (no dirty reads).
-2. When writing to the database, you will only overwrite data that has been committed (no dirty writes).
+1. No dirty reads - When reading from the database, you will only see data that has been committed.
+2. No dirty writes - When writing to the database, you will only overwrite data that has been committed.
 
 Recap: Committed here means that all operations in that transaction have happened successfully.
 
 Implementation: Dirty writes can be handled by letting a transaction hold a row lock on that object. Another transaction can lock that row only after the previous transaction has completed and released the lock. Dirty reads can be handled in the same way - lock the row value so a write can't change it during read, but this ends up making reads too slow. The more popular option is to save the old value of a row when a write starts, and return the old value for reads until the transaction is committed.
 
+### Snapshot isolation and Repeatable read
+
+While read-committed transaction isolation provides some level of protection, it doesn't prevent all kinds of concurrency issues. Eg. Transfer money from one account to another. If we read/write only committed data, there will be a read when one account will have transferred money and have lesser, but the other would not have received and continue showing older. Only after a few seconds, will both accounts reflect the correct amounts. This is called _Read skew_ or _nonrepeatable read_. This can be an issue in some cases like:
+1. Backup - If writes continue while a backup happens, data that was backed up may not have some entries
+2. Analytics queries and integrity checks - These may see incorrect values when read skew exists.
+
+Snapshot isolation is the solution to this problem. The idea is that each transaction reads from a consistent snapshot of the database — that is, the transaction sees all the data that was committed in the database at the start of the transaction. This allows backups or analytics queries to operate on consistent data, not something that is constantly changing through the course of a transaction.
+
+Implementation: A key principle of snapshot isolation is readers never block writers, and writers never block readers. Implementations use write locks to prevent dirty writes. Reads can proceed without any locks.
+
+The database must potentially keep several different committed versions of an object, because various in-progress transactions may need to see the state of the database at different points in time. Because it maintains several versions of an object side by side, this technique is known as **Multi-Version Concurrency Control **(MVCC).
+A typical approach is that read committed uses a separate snapshot for each query, while snapshot isolation uses the same snapshot for an entire transaction. 
+
+MVCC based isolation is implemented by assigning an ID to each transaction. Each row in a table has a created_by field, containing the ID of the transaction that inserted this row into the table. Moreover, each row has a deleted_by field, which is initially empty. If a transaction deletes a row, the row isn’t actually deleted from the database, but it is marked for deletion by setting the deleted_by field to the ID of the transaction that requested the deletion. At some later time, when it is certain that no transaction can any longer access the deleted data, a garbage collection process in the database removes any rows marked for deletion and frees their space. An update is internally translated into a delete and a create.
+
+**Visibility rules for observing a consistent snapshot**
+
+Transaction IDs are used to determine which snapshot is visible and not. The rules are:
+1. At the start of each transaction, the database makes a list of all the other transactions that are in progress (not yet committed or aborted) at that time. Any writes that those transactions have made are ignored, even if the transactions subsequently commit.
+2. Any writes made by aborted transactions are ignored.
+3. Any writes made by transactions with a later transaction ID (i.e., which started after the current transaction started) are ignored, regardless of whether those transactions have committed.
+4. All other writes are visible to the application’s queries.
+
+**Indexes and snapshot isolation**
+
+One option is to have indexes point to different snapshot versions. Another option with B-tree based DBs is to copy-on-write the whole page. With this, any updates result in a new page and not affect existing pages. However, it does require compaction and garbage collection.
+
+### Preventing Lost Updates
