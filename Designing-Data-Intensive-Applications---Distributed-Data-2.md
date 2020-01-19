@@ -110,3 +110,5 @@ The purpose of this operation is to avoid lost updates by allowing an update to 
 
 In replicated databases, we need to clear incorrect entries. Locks and compare-and-set operations assume that there is a single up-to-date copy of the data. However, databases with multi-leader or leaderless replication usually allow several writes to happen concurrently and replicate them asynchronously, so they cannot guarantee that there is a single up-to-date copy of the data. Thus, techniques based on locks or compare-and-set do not apply in this context. Commutative operations (like increment) can be carried out on replicated envs.
 
+###Write Skew and Phantoms
+Write skew is a generalization of the lost-update problem. Write skew can occur if two transactions read the same objects, and then update some of those objects (different transactions may update different objects). In the special case where different transactions update the same object, you get a dirty write or lost update anomaly (depending on the timing). With write skew, our solution options are lesser since atomic single-object operations don’t help, as multiple objects are involved.
