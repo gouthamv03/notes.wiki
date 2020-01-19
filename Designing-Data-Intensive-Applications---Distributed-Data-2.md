@@ -87,3 +87,25 @@ Transaction IDs are used to determine which snapshot is visible and not. The rul
 One option is to have indexes point to different snapshot versions. Another option with B-tree based DBs is to copy-on-write the whole page. With this, any updates result in a new page and not affect existing pages. However, it does require compaction and garbage collection.
 
 ### Preventing Lost Updates
+
+The lost-update problem happens when 2 concurrent transactions read-update-write the same value. Writes will happen one after the other (because of write-locking) but the value will get clobbered. There are a number of solutions:
+
+**Atomic write operations**
+
+Many databases provide atomic update operations, which remove the need to implement read-modify-write cycles in application code. This includes atomic counter, json value, priority queue updates etc. It is implemented by doing a read-lock on an object that has to atomically updated. It is called _cursor stability_. The other option is to force all atomic operations to be run on a single thread. ORMs can accidentally introduce this issue.
+
+**Explicit locking**
+
+Application can explicitly lock the objects to be updated. 
+
+**Automatically detecting lost updates**
+
+Instead of locking and forcing a sequential write, we can allow transactions to execute in parallel and, if the transaction manager detects a lost update, abort the transaction and force it to retry its read-modify-write cycle. An advantage of this approach is that databases can perform this check efficiently in conjunction with snapshot isolation. Applications don't have to worry about locking since databases manage it.
+
+**Compare-and-set**
+
+The purpose of this operation is to avoid lost updates by allowing an update to happen only if the value has not changed since you last read it. If the current value does not match what you previously read, the update has no effect, and the read-modify-write cycle must be retried.
+
+**Conflict resolution and replication**
+
+In replicated databases, we need to clear incorrect entries. Locks and compare-and-set operations assume that there is a single up-to-date copy of the data. However, databases with multi-leader or leaderless replication usually allow several writes to happen concurrently and replicate them asynchronously, so they cannot guarantee that there is a single up-to-date copy of the data. Thus, techniques based on locks or compare-and-set do not apply in this context. 
