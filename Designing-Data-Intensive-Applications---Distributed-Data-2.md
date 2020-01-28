@@ -112,3 +112,43 @@ In replicated databases, we need to clear incorrect entries. Locks and compare-a
 
 ### Write Skew and Phantoms
 Write skew is a generalization of the lost-update problem. Write skew can occur if two transactions read the same objects, and then update some of those objects (different transactions may update different objects). In the special case where different transactions update the same object, you get a dirty write or lost update anomaly (depending on the timing). With write skew, our solution options are lesser since atomic single-object operations don’t help, as multiple objects are involved.
+
+This effect, where a write in one transaction changes the result of a search query in another transaction, is called a _phantom_. Snapshot isolation avoids phantoms in read-only queries, but not in read-write transactions.
+
+### Materializing conflicts
+A last resort to avoid phantoms is to maintain a table of items that can be locked before updating certain other rows in a db. This approach is called materializing conflicts, because it takes a phantom and turns it into a lock conflict on a concrete set of rows that exist in the database.
+
+## Serializability
+
+Serializable isolation is usually regarded as the strongest isolation level. It guarantees that even though transactions may execute in parallel, the end result is the same as if they had executed one at a time, serially, without any concurrency. In other words, the database prevents all possible race conditions. This is achieved using one of 3 techniques:
+
+1. Literally executing transactions in a serial order
+2. Two-phase locking - popular viable option
+3. Optimistic concurrency control techniques such as serializable snapshot isolation
+
+### Actual Serial Execution
+
+The simplest way of avoiding concurrency problems is to remove the concurrency entirely: to execute only one transaction at a time, in serial order, on a single thread. This is considered more feasible now over the performance concerns from earlier. Two developments caused this rethink:
+
+1. RAM became cheap enough that for many use cases is now feasible to keep the entire active dataset in memory. When all data that a transaction needs to access is in memory, transactions can execute much faster than if they have to wait for data to be loaded from disk.
+2. OLTP transactions are usually short and only make a small number of reads and writes. Long running analytics transactions can be run on a consistent snapshot (using snapshot isolation).
+
+Used in redis, voltDB, datomic. Throughput is limited to that of a single CPU core. In order to make the most of that single thread, transactions need to be structured differently from their traditional form.
+
+**Encapsulating transactions in stored procedures**
+
+Executing transactions one-by-one is very time consuming if concurrency is removed. Executing one statement and then using the result to create the next statement etc. will make things very slow. For this reason, systems with single-threaded serial transaction processing don’t allow interactive multi-statement transactions. Instead, the application must submit the entire transaction code to the database ahead of time, as a _stored procedure_.
+The challenges in a stored procedure are that each DB has its own language to implement a stored procedure, maintaining this code is hard, and they need to be well written as they run on the db thread and can affect latency on other transactions. More recently, these issues are handled better with common languages for eg.
+
+With stored procedures and in-memory data, executing all transactions on a single thread becomes feasible. As they don’t need to wait for I/O and they avoid the overhead of other concurrency control mechanisms, they can achieve quite good throughput on a single thread. It can also be used for replication by executing the same procedure on all replicas.
+
+**Partitioning**
+
+If you can find a way of partitioning your dataset so that each transaction only needs to read and write data within a single partition, then each partition can have its own transaction processing thread running independently from the others. In this case, you can give each CPU core its own partition, which allows your transaction throughput to scale linearly with the number of CPU cores. However, for any transaction that needs to access multiple partitions, the database must coordinate the transaction across all the partitions that it touches. The stored procedure needs to be performed in lock-step across all partitions to ensure serializability across the whole system. Since cross-partition transactions have additional coordination overhead, they are vastly slower than single-partition transactions. Simple key-value data can often be partitioned very easily, but data with multiple secondary indexes is likely to require a lot of cross-partition coordination.
+
+**Summary of serial execution**
+Serial execution of transactions has become a viable way of achieving serializable iso‐ lation within certain constraints:
+• Every transaction must be small and fast, because it takes only one slow transac‐ tion to stall all transaction processing.
+• It is limited to use cases where the active dataset can fit in memory. Rarely accessed data could potentially be moved to disk, but if it needed to be accessed in a single-threaded transaction, the system would get very slow.x
+• Write throughput must be low enough to be handled on a single CPU core, or else transactions need to be partitioned without requiring cross-partition coordi‐ nation.
+• Cross-partition transactions are possible, but there is a hard limit to the extent to which they can be used.
