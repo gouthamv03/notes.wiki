@@ -147,8 +147,9 @@ With stored procedures and in-memory data, executing all transactions on a singl
 If you can find a way of partitioning your dataset so that each transaction only needs to read and write data within a single partition, then each partition can have its own transaction processing thread running independently from the others. In this case, you can give each CPU core its own partition, which allows your transaction throughput to scale linearly with the number of CPU cores. However, for any transaction that needs to access multiple partitions, the database must coordinate the transaction across all the partitions that it touches. The stored procedure needs to be performed in lock-step across all partitions to ensure serializability across the whole system. Since cross-partition transactions have additional coordination overhead, they are vastly slower than single-partition transactions. Simple key-value data can often be partitioned very easily, but data with multiple secondary indexes is likely to require a lot of cross-partition coordination.
 
 **Summary of serial execution**
-Serial execution of transactions has become a viable way of achieving serializable iso‐ lation within certain constraints:
-• Every transaction must be small and fast, because it takes only one slow transac‐ tion to stall all transaction processing.
-• It is limited to use cases where the active dataset can fit in memory. Rarely accessed data could potentially be moved to disk, but if it needed to be accessed in a single-threaded transaction, the system would get very slow.x
-• Write throughput must be low enough to be handled on a single CPU core, or else transactions need to be partitioned without requiring cross-partition coordi‐ nation.
-• Cross-partition transactions are possible, but there is a hard limit to the extent to which they can be used.
+
+Serial execution of transactions has become a viable way of achieving serializable isolation within certain constraints:
+1. Every transaction must be small and fast, because it takes only one slow transaction to stall all transaction processing.
+2. It is limited to use cases where the active dataset can fit in memory. Rarely accessed data could potentially be moved to disk, but if it needed to be accessed in a single-threaded transaction, the system would get very slow.
+3. Write throughput must be low enough to be handled on a single CPU core, or else transactions need to be partitioned without requiring cross-partition coordi‐ nation.
+4. Cross-partition transactions are possible, but there is a hard limit to the extent to which they can be used.
