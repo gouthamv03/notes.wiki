@@ -151,5 +151,12 @@ If you can find a way of partitioning your dataset so that each transaction only
 Serial execution of transactions has become a viable way of achieving serializable isolation within certain constraints:
 1. Every transaction must be small and fast, because it takes only one slow transaction to stall all transaction processing.
 2. It is limited to use cases where the active dataset can fit in memory. Rarely accessed data could potentially be moved to disk, but if it needed to be accessed in a single-threaded transaction, the system would get very slow.
-3. Write throughput must be low enough to be handled on a single CPU core, or else transactions need to be partitioned without requiring cross-partition coordi‐ nation.
+3. Write throughput must be low enough to be handled on a single CPU core, or else transactions need to be partitioned without requiring cross-partition coordination.
 4. Cross-partition transactions are possible, but there is a hard limit to the extent to which they can be used.
+
+### Two Phase Locking
+
+In 2PL, writers don’t just block other writers; they also block readers and vice versa.
+Several transactions are allowed to concurrently read the same object as long as nobody is writing to it. But as soon as anyone wants to write (modify or delete) an object, exclusive access is required:
+1. If transaction A has read an object and transaction B wants to write to that object, B must wait until A commits or aborts before it can continue. (This ensures that B can’t change the object unexpectedly behind A’s back.)
+2. If transaction A has written an object and transaction B wants to read that object, B must wait until A commits or aborts before it can continue. (Reading an old version of the object, like in Figure 7-1, is not acceptable under 2PL.)
