@@ -170,3 +170,19 @@ The blocking of readers and writers is implemented by a having a lock on each ob
 4. After a transaction has acquired the lock, it must continue to hold the lock until the end of the transaction (commit or abort). This is where the name “two- phase” comes from: the first phase (while the transaction is executing) is when the locks are acquired, and the second phase (at the end of the transaction) is when all the locks are released.
 
 Since so many locks are in use, it can happen quite easily that transaction A is stuck waiting for transaction B to release its lock, and vice versa. This situation is called deadlock. The database automatically detects deadlocks between transactions and aborts one of them so that the others can make progress. The aborted transaction needs to be retried by the application.
+
+**Performance of two-phase locking**
+
+The big downside is performance: transaction throughput and response times of queries is higher in 2PL than weak isolation. It is due to Locking and the absence of concurrency. If multiple transactions want to operate on a single object, all of them get queued and wait. If a transaction is aborted due to a deadlock, it has to repeat the same process again. These problems cause unstable latencies.
+
+**Predicate locks**
+
+A database with serializable isolation must prevent phantoms, where writes on an object can affect search result on another. We eliminate this using _Predicate locks_. It is similar to an exclusive/shared lock but instead of locking a single object, it locks all objects that match a search condition. The key idea is that this search condition applies to both existing and future (to-be-written) objects.
+
+**Index-range locks**
+
+Predicate locks don't perform well if there are many locks by active transactions. So most 2PL systems use index-range locking. They lock a larger set of objects instead of a single object. This is usually the range of indices or dates. This approximate lock, locks multiple objects at a time and act as a good compromise.
+
+### Serializable Snapshot Isolation (SSI)
+
+2PL doesnt perform or scale well. Weaker isolation levels perform well but have race conditions. Serializable snapshot isolation (SSI) is able to provide full serializability but has only a small performance penalty com‐ pared to snapshot isolation.
