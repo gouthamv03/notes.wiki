@@ -185,4 +185,13 @@ Predicate locks don't perform well if there are many locks by active transaction
 
 ### Serializable Snapshot Isolation (SSI)
 
-2PL doesnt perform or scale well. Weaker isolation levels perform well but have race conditions. Serializable snapshot isolation (SSI) is able to provide full serializability but has only a small performance penalty com‐ pared to snapshot isolation.
+2PL doesn't perform or scale well. Weaker isolation levels perform well but have race conditions. Serializable snapshot isolation (SSI) is able to provide full serializability but has only a small performance penalty compared to snapshot isolation. Contrary to Pessimistic concurrency control like serial execution or 2PL, SSI is an Optimistic concurrency control model. It allows transactions to proceed even if something potentially dangerous happens. When a transaction wants to commit, the database checks whether anything bad happened. If isolation was violated, the transaction is aborted and has to be retried. Only transactions that executed serializably are allowed to commit.
+
+This technique performs poorly if there is high contention as it may cause too many aborts. However, if there is enough spare capacity, and if contention between transactions is not too high, optimistic concurrency control techniques tend to perform better than pessimistic ones.
+
+SSI is based on Snapshot isolation, i.e., all reads within a transaction are made from a consistent snapshot of the database. On top of snapshot isolation, SSI adds an algorithm for detecting serialization conflicts among writes and determining which transactions to abort. Additionally, it needs logic to avoid write skew and phantoms. There are two cases to consider:
+1. Detecting reads of a stale MVCC object version (uncommitted write occurred before the read)
+2. Detecting writes that affect prior reads (the write occurs after the read)
+
+**Detecting stale MVCC reads**
+
