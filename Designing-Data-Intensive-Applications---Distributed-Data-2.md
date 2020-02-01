@@ -195,3 +195,33 @@ SSI is based on Snapshot isolation, i.e., all reads within a transaction are mad
 
 **Detecting stale MVCC reads**
 
+If a read happens before an uncommitted write completes, a stale value is read from the snapshot. When a write is 
+based on this stale value, DB should abort it during commit. DB does this by checking whether any of the ignored writes have now been committed. We wait until commit to abort it, because regular reads are still fine.
+
+**Detecting writes that affect prior reads**
+
+If a new write renders a previous read value stale, the commit for the current transaction needs to be aborted. We can track the transaction_ids that read the same value and use it as a trip-wire to know which transactions may affect each other and abort accordingly.
+
+Note: The Commit query is handled as its own query in a transaction, it's not just the last query that goes in. 
+
+### Summary
+
+In this chapter, we went particularly deep into the topic of concurrency control. We discussed several widely used isolation levels, in particular read committed, snapshot isolation (sometimes called repeatable read), and serializable. We characterized those isolation levels by discussing various examples of race conditions:
+
+1. Dirty reads
+One client reads another client’s writes before they have been committed. The read committed isolation level and stronger levels prevent dirty reads.
+2. Dirty writes
+One client overwrites data that another client has written, but not yet committed. Almost all transaction implementations prevent dirty writes.
+3. Read skew (non-repeatable reads)
+A client sees different parts of the database at different points in time. This issue is most commonly prevented with snapshot isolation, which allows a transaction to read from a consistent snapshot at one point in time. It is usually implemented with multi-version concurrency control (MVCC).
+4. Lost updates
+Two clients concurrently perform a read-modify-write cycle. One overwrites the other’s write without incorporating its changes, so data is lost. Some implementations of snapshot isolation prevent this anomaly automatically, while others require a manual lock (SELECT FOR UPDATE).
+5. Write skew
+A transaction reads something, makes a decision based on the value it saw, and writes the decision to the database. However, by the time the write is made, the premise of the decision is no longer true. Only serializable isolation prevents this anomaly.
+6. Phantom reads
+A transaction reads objects that match some search condition. Another client makes a write that affects the results of that search. Snapshot isolation prevents straightforward phantom reads, but phantoms in the context of write skew require special treatment, such as index-range locks.
+
+Three different approaches to implementing serializable transactions:
+1. Literally executing transactions in a serial order
+1. Two-phase locking
+1. Serializable snapshot isolation (SSI)
