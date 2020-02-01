@@ -15,3 +15,13 @@
 * [Partitioning](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Distributed-Data#partitioning)
 
 * [Transactions](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Distributed-Data-2#transactions)
+
+* [Transactions](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Distributed-Data-2#transactions)
+
+* [Single & Multi Object Writes](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Distributed-Data-2#single-and-multi-object-writes)
+
+* [Weak Isolation Levels](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Distributed-Data-2#weak-isolation-levels)
+
+* [Serializability](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Distributed-Data-2#serializability)
+
+* [Summary](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Distributed-Data-2#summary)
