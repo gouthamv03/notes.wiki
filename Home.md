@@ -6,4 +6,4 @@ Welcome to the notes wiki!
 
 [Designing Data Intensive Applications - Martin Kleppmann](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Martin-Kleppmann)
 
-[Solid Principles for Software Development - Robert Martin](https://github.com/gouthamv03/notes/wiki/SOLID-Principles-for-software-development)
+[SOLID Principles for Software Development - Robert Martin](https://github.com/gouthamv03/notes/wiki/SOLID-Principles-for-software-development)
