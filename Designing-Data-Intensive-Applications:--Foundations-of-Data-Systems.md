@@ -1,10 +1,10 @@
 ## Topics
 
-[Data Models](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Foundations-of-Data-Systems#data-models)
+[Data Models](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Foundations-of-Data-Systems#data-models)
 
-[Storage & Retrieval](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Foundations-of-Data-Systems#storage-and-retrieval---what-the-db-does)
+[Storage & Retrieval](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Foundations-of-Data-Systems#storage-and-retrieval---what-the-db-does)
 
-[Encoding & Evolution](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications---Foundations-of-Data-Systems#encoding-and-evolution)
+[Encoding & Evolution](https://github.com/gouthamv03/notes/wiki/Designing-Data-Intensive-Applications:--Foundations-of-Data-Systems#encoding-and-evolution)
 
 ## Data models
 
