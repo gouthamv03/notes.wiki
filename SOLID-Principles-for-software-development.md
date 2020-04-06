@@ -47,7 +47,19 @@ Symptoms:
 If code is in our control, this can be fixed by breaking up heavy interfaces to smaller focussed interfaces. If not, the adapter pattern can be used to create a usable adapter interface in our code.
 
 ## Dependency Inversion Principle
-High level modules (business logic or what or abstract) should not depend on low-level modules (implementation details or how or concrete, eg. IO, logging). Instead both should depend on abstractions. Abstractions are typically interfaces or abstract classes.
+* High level modules (business logic or what or abstract) should not depend on low-level modules (implementation details or how or concrete, eg. IO, logging). Instead both should depend on abstractions.
+* Abstractions should not depend on details, details should depend on abstractions. Abstractions are typically interfaces or abstract classes.
 
 Business logic --> Abstraction of Low-level logic <--- Low-level logic
 
+This can be implemented by removing direct dependency of low-level logic in high-level logic and replacing it with an abstraction. Factory pattern can be used to "new" up the low-level module but return an object of the abstract type.
+
+### Dependency injection (DI)
+Allows us to create dependent objects outside the class and then use them in the class. Eg. Get the low-level module passed in as part of the constructor. 
+
+The factory pattern had introduced some dependency above. With this approach, we can eliminate the dependency and push the factory to the calling client. However, DI can also get complicated with multiple inter-class dependencies.
+
+### Inversion of control
+Control of creation, configuration and object lifecycle is passed to another container or framework. Eg. Spring.
+
+It is useful for some objects like services, controllers, data access but not for other ones that have limited uses. 
