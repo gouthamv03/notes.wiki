@@ -22,12 +22,17 @@ Classes, functions and modules must be open to extension but closed for modifica
 ## Liskov Substitution Principle
 Any objects of a type can be replaced by objects of a derived type without affecting the correctness of the program. Instead of thinking in terms of "is-a" relationships, start thinking of "is substitutable by" when creating sub-classes.
 
-### Eliminate incorrect relationships between objects
+**Eliminate incorrect relationships between objects**
+
 1. Remove an incorrect extends relationship and create a separate class.
 1. Remove an interface that has inapplicable methods and create a different one. 
-### Use "Tell Dont ask" principle to avoid type-checking and casting
+
+**Use "Tell Dont ask" principle to avoid type-checking and casting**
+
 Any actions that are done specifically for a type should be done directly within that type's method
-### Checklist
+
+**Checklist**
+
 1. Make sure the derived type can fully substitute the base class
 1. Keep base classes lean and focussed
 1. Keep interfaces lean and focussed
