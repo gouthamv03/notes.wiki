@@ -47,3 +47,7 @@ Symptoms:
 If code is in our control, this can be fixed by breaking up heavy interfaces to smaller focussed interfaces. If not, the adapter pattern can be used to create a usable adapter interface in our code.
 
 ## Dependency Inversion Principle
+High level modules (business logic or what or abstract) should not depend on low-level modules (implementation details or how or concrete, eg. IO, logging). Instead both should depend on abstractions. Abstractions are typically interfaces or abstract classes.
+
+Business logic --> Abstraction of Low-level logic <--- Low-level logic
+
