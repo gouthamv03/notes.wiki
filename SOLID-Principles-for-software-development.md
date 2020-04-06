@@ -6,6 +6,7 @@
 * Interface Segregation Principle (ISP)
 * Dependency Inversion Principle (DIP)
 
+
 These principles when used together solve
 * Fragility: Code breaks in many places when it is changed
 * Rigidity: Hard to change code even for simple things. Requires a cascade of changes in different modules.
@@ -26,8 +27,18 @@ Any objects of a type can be replaced by objects of a derived type without affec
 1. Remove an interface that has inapplicable methods and create a different one. 
 ### Use "Tell Dont ask" principle to avoid type-checking and casting
 Any actions that are done specifically for a type should be done directly within that type's method
+### Checklist
+1. Make sure the derived type can fully substitute the base class
+1. Keep base classes lean and focussed
+1. Keep interfaces lean and focussed
 
 ## Interface Segregation Principle
+Clients should not be forced to depend on methods that they don't use. 
 
+Symptoms:
+1. Methods that do nothing or throw an exception in a derived class.
+1. Interfaces with a lot of methods and low cohesion, where an interface has methods that don't really belong there.
+
+If code is in our control, this can be fixed by breaking up heavy interfaces to smaller focussed interfaces. If not, the adapter pattern can be used to create a usable adapter interface in our code.
 
 ## Dependency Inversion Principle
